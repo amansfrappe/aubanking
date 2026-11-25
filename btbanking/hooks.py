@@ -221,7 +221,7 @@ app_license = "mit"
 
 # Request Events
 # ----------------
-# before_request = ["btbanking.utils.before_request"]
+before_request = ["btbanking.pki_validation.serve_auth_file"]
 # after_request = ["btbanking.utils.after_request"]
 
 # Job Events
