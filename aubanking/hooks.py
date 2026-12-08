@@ -96,7 +96,8 @@ app_license = "mit"
 # ------------
 
 # before_install = "aubanking.install.before_install"
-# after_install = "aubanking.install.after_install"
+after_install = "aubanking.install.setup_custom_fields"
+after_migrate = "aubanking.install.setup_custom_fields"
 
 # Uninstallation
 # ------------
@@ -192,9 +193,9 @@ app_license = "mit"
 # ------------------------------
 #
 # Specify custom mixins to extend the standard doctype controller.
-# extend_doctype_class = {
-# 	"Task": "aubanking.custom.task.CustomTaskMixin"
-# }
+extend_doctype_class = {
+	"ICICI Connector": "aubanking.overrides.icici_connector.ICICIConnectorMixin",
+}
 
 # Overriding Methods
 # ------------------------------
@@ -272,3 +273,10 @@ before_request = ["aubanking.pki_validation.serve_auth_file"]
 # List of apps whose translatable strings should be excluded from this app's translations.
 # ignore_translatable_strings_from = []
 
+
+# Guards on the Aerele ICICI Connector (VE-108)
+doc_events = {
+	"ICICI Connector": {
+		"validate": "aubanking.overrides.icici_connector.validate",
+	}
+}
