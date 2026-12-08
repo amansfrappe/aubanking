@@ -8,7 +8,7 @@ from unittest.mock import Mock, PropertyMock, mock_open, patch
 import frappe
 from india_banking_connector.connectors.doctype.icici_connector.icici_connector import ICICIConnector
 
-from btbanking.overrides import icici_connector as module
+from aubanking.overrides import icici_connector as module
 
 
 class ExtendedICICI(module.ICICIHybridMixin, ICICIConnector):
@@ -37,7 +37,7 @@ class TestICICIExtension(TestCase):
 		self.assertIn("india_banking_connector", values["required_apps"])
 		self.assertEqual(
 			values["extend_doctype_class"]["ICICI Connector"],
-			["btbanking.overrides.icici_connector.ICICIHybridMixin"],
+			["aubanking.overrides.icici_connector.ICICIHybridMixin"],
 		)
 		self.assertIn(module.ICICIHybridMixin.registration_inquiry, frappe.whitelisted)
 
@@ -48,7 +48,7 @@ class TestICICIExtension(TestCase):
 			patch.object(
 				frappe,
 				"get_hooks",
-				return_value={"ICICI Connector": ["btbanking.overrides.icici_connector.ICICIHybridMixin"]},
+				return_value={"ICICI Connector": ["aubanking.overrides.icici_connector.ICICIHybridMixin"]},
 			),
 			patch.object(frappe, "get_attr", return_value=module.ICICIHybridMixin),
 		):

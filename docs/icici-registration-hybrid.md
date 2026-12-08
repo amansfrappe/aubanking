@@ -1,6 +1,6 @@
 # ICICI Registration Status extension
 
-BT Banking extends the installed India Banking Connector v16 ICICI Connector through
+AU Banking extends the installed India Banking Connector v16 ICICI Connector through
 Frappe's `extend_doctype_class` hook. It does not replace the original app or its DocTypes.
 
 ## Changes
@@ -24,8 +24,8 @@ Other operations delegate to the installed connector's implementation.
 Install `india_banking_connector` version 16 first, then this app on the same site:
 
 ```sh
-bench get-app https://github.com/Build-Together-LLC/btbanking --branch Bt
-bench --site your-site install-app btbanking
+bench get-app https://github.com/amansfrappe/aubanking --branch Bt
+bench --site your-site install-app aubanking
 bench --site your-site migrate
 bench restart
 ```
@@ -44,7 +44,7 @@ no patch to India Banking Connector source is needed.
 Run with the bench Python environment from this app directory:
 
 ```sh
-python -m unittest discover -s btbanking/tests -v
+python -m unittest discover -s aubanking/tests -v
 ```
 
 Tests cover the bank's request format, fresh keys, response IV formats, invalid keys,

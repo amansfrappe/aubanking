@@ -1,7 +1,7 @@
 [project]
-name = "btbanking"
+name = "aubanking"
 authors = [
-    { name = "Build Together", email = "amanupadhayay2906@gmail.com"}
+    { name = "Aman Upadhayay", email = "amanupadhayay2906@gmail.com"}
 ]
 description = "Bank API integrations for ERPNext (ICICI statement sync)"
 requires-python = ">=3.14"

@@ -1,6 +1,6 @@
-app_name = "btbanking"
-app_title = "BT Banking"
-app_publisher = "Build Together"
+app_name = "aubanking"
+app_title = "AU Banking"
+app_publisher = "Aman Upadhayay"
 app_description = "Bank API integrations for ERPNext (ICICI statement sync)"
 app_email = "amanupadhayay2906@gmail.com"
 app_license = "mit"
@@ -11,23 +11,23 @@ app_license = "mit"
 required_apps = ["india_banking_connector"]
 
 extend_doctype_class = {
-	"ICICI Connector": ["btbanking.overrides.icici_connector.ICICIHybridMixin"],
+	"ICICI Connector": ["aubanking.overrides.icici_connector.ICICIHybridMixin"],
 }
 
 # Each item in the list will be shown as an app in the apps page
 # add_to_apps_screen = [
 # 	{
-# 		"name": "btbanking",
-# 		"logo": "/assets/btbanking/logo.png",
-# 		"title": "BT Banking",
-# 		"route": "/btbanking",
-# 		"has_permission": "btbanking.api.permission.has_app_permission",
+# 		"name": "aubanking",
+# 		"logo": "/assets/aubanking/logo.png",
+# 		"title": "AU Banking",
+# 		"route": "/aubanking",
+# 		"has_permission": "aubanking.api.permission.has_app_permission",
 # 	}
 # ]
 
 # The dock, the rail down the left of the desk, is a document rather than a hook. Author it in
 # Manage Dock on a developer-mode site and press Export to App, and it is written to
-# `btbanking/dock/btbanking/btbanking.json` for git to carry. An app that ships none has no
+# `aubanking/dock/aubanking/aubanking.json` for git to carry. An app that ships none has no
 # rail: its sidebar gets a switcher in the header instead.
 #
 # A companion app, one that extends a host app rather than standing on its own, says so with
@@ -38,15 +38,15 @@ extend_doctype_class = {
 # ------------------
 
 # include js, css files in header of desk.html
-# app_include_css = "/assets/btbanking/css/btbanking.css"
-# app_include_js = "/assets/btbanking/js/btbanking.js"
+# app_include_css = "/assets/aubanking/css/aubanking.css"
+# app_include_js = "/assets/aubanking/js/aubanking.js"
 
 # include js, css files in header of web template
-# web_include_css = "/assets/btbanking/css/btbanking.css"
-# web_include_js = "/assets/btbanking/js/btbanking.js"
+# web_include_css = "/assets/aubanking/css/aubanking.css"
+# web_include_js = "/assets/aubanking/js/aubanking.js"
 
 # include custom scss in every website theme (without file extension ".scss")
-# website_theme_scss = "btbanking/public/scss/website"
+# website_theme_scss = "aubanking/public/scss/website"
 
 # include js, css files in header of web form
 # webform_include_js = {"doctype": "public/js/doctype.js"}
@@ -65,7 +65,7 @@ extend_doctype_class = {
 # Svg Icons
 # ------------------
 # include app icons in desk
-# app_include_icons = "btbanking/public/icons.svg"
+# app_include_icons = "aubanking/public/icons.svg"
 
 # Home Pages
 # ----------
@@ -92,55 +92,55 @@ extend_doctype_class = {
 
 # add methods and filters to jinja environment
 # jinja = {
-# 	"methods": "btbanking.utils.jinja_methods",
-# 	"filters": "btbanking.utils.jinja_filters"
+# 	"methods": "aubanking.utils.jinja_methods",
+# 	"filters": "aubanking.utils.jinja_filters"
 # }
 
 # Installation
 # ------------
 
-# before_install = "btbanking.install.before_install"
-# after_install = "btbanking.install.after_install"
+# before_install = "aubanking.install.before_install"
+# after_install = "aubanking.install.after_install"
 
 # Uninstallation
 # ------------
 
-# before_uninstall = "btbanking.uninstall.before_uninstall"
-# after_uninstall = "btbanking.uninstall.after_uninstall"
+# before_uninstall = "aubanking.uninstall.before_uninstall"
+# after_uninstall = "aubanking.uninstall.after_uninstall"
 
 # Integration Setup
 # ------------------
 # To set up dependencies/integrations with other apps
 # Name of the app being installed is passed as an argument
 
-# before_app_install = "btbanking.utils.before_app_install"
-# after_app_install = "btbanking.utils.after_app_install"
+# before_app_install = "aubanking.utils.before_app_install"
+# after_app_install = "aubanking.utils.after_app_install"
 
 # Integration Cleanup
 # -------------------
 # To clean up dependencies/integrations with other apps
 # Name of the app being uninstalled is passed as an argument
 
-# before_app_uninstall = "btbanking.utils.before_app_uninstall"
-# after_app_uninstall = "btbanking.utils.after_app_uninstall"
+# before_app_uninstall = "aubanking.utils.before_app_uninstall"
+# after_app_uninstall = "aubanking.utils.after_app_uninstall"
 
 # Build
 # ------------------
 # To hook into the build process
 
-# after_build = "btbanking.build.after_build"
+# after_build = "aubanking.build.after_build"
 
 # Desk Notifications
 # ------------------
 # See frappe.core.notifications.get_notification_config
 
-# notification_config = "btbanking.notifications.get_notification_config"
+# notification_config = "aubanking.notifications.get_notification_config"
 
 # Awesome Bar
 # -----------
 # Extra search results: list of dicts with label, description, route, index.
 # route: ["List", "ToDo"], "/desk/docs/some/page", or "https://example.com"
-# awesomebar_search = ["btbanking.search.awesomebar_results"]
+# awesomebar_search = ["aubanking.search.awesomebar_results"]
 
 # Permissions
 # -----------
@@ -171,47 +171,47 @@ extend_doctype_class = {
 
 # scheduler_events = {
 # 	"all": [
-# 		"btbanking.tasks.all"
+# 		"aubanking.tasks.all"
 # 	],
 # 	"daily": [
-# 		"btbanking.tasks.daily"
+# 		"aubanking.tasks.daily"
 # 	],
 # 	"hourly": [
-# 		"btbanking.tasks.hourly"
+# 		"aubanking.tasks.hourly"
 # 	],
 # 	"weekly": [
-# 		"btbanking.tasks.weekly"
+# 		"aubanking.tasks.weekly"
 # 	],
 # 	"monthly": [
-# 		"btbanking.tasks.monthly"
+# 		"aubanking.tasks.monthly"
 # 	],
 # }
 
 # Testing
 # -------
 
-# before_tests = "btbanking.install.before_tests"
+# before_tests = "aubanking.install.before_tests"
 
 # Extend DocType Class
 # ------------------------------
 #
 # Specify custom mixins to extend the standard doctype controller.
 # extend_doctype_class = {
-# 	"Task": "btbanking.custom.task.CustomTaskMixin"
+# 	"Task": "aubanking.custom.task.CustomTaskMixin"
 # }
 
 # Overriding Methods
 # ------------------------------
 #
 # override_whitelisted_methods = {
-# 	"frappe.desk.doctype.event.event.get_events": "btbanking.event.get_events"
+# 	"frappe.desk.doctype.event.event.get_events": "aubanking.event.get_events"
 # }
 #
 # each overriding function accepts a `data` argument;
 # generated from the base implementation of the doctype dashboard,
 # along with any modifications made in other Frappe apps
 # override_doctype_dashboards = {
-# 	"Task": "btbanking.task.get_dashboard_data"
+# 	"Task": "aubanking.task.get_dashboard_data"
 # }
 
 # exempt linked doctypes from being automatically cancelled
@@ -225,13 +225,13 @@ extend_doctype_class = {
 
 # Request Events
 # ----------------
-# before_request = ["btbanking.utils.before_request"]
-# after_request = ["btbanking.utils.after_request"]
+# before_request = ["aubanking.utils.before_request"]
+# after_request = ["aubanking.utils.after_request"]
 
 # Job Events
 # ----------
-# before_job = ["btbanking.utils.before_job"]
-# after_job = ["btbanking.utils.after_job"]
+# before_job = ["aubanking.utils.before_job"]
+# after_job = ["aubanking.utils.after_job"]
 
 # User Data Protection
 # --------------------
@@ -261,7 +261,7 @@ extend_doctype_class = {
 # --------------------------------
 
 # auth_hooks = [
-# 	"btbanking.auth.validate"
+# 	"aubanking.auth.validate"
 # ]
 
 # Automatically update python controller files with type annotations for this app.

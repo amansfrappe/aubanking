@@ -7,7 +7,7 @@ from Crypto.Cipher import AES, PKCS1_v1_5
 from Crypto.PublicKey import RSA
 from Crypto.Util.Padding import pad, unpad
 
-from btbanking.icici_crypto import decrypt_response, encrypt_request
+from aubanking.icici_crypto import decrypt_response, encrypt_request
 
 
 class TestICICIHybrid(TestCase):
@@ -19,7 +19,7 @@ class TestICICIHybrid(TestCase):
 		cls.data = {"CORPID": "TEST", "USERID": "USER1", "URN": "TESTING123"}
 
 	def test_request_matches_the_banks_seven_steps(self):
-		with patch("btbanking.icici_crypto.secrets.choice", side_effect=list("1" * 16 + "2" * 16)):
+		with patch("aubanking.icici_crypto.secrets.choice", side_effect=list("1" * 16 + "2" * 16)):
 			packet = encrypt_request(self.data, self.public_key)
 		key = PKCS1_v1_5.new(self.rsa_key).decrypt(b64decode(packet["encryptedKey"]), b"invalid")
 		self.assertEqual(key, b"1" * 16)

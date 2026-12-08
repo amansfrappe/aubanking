@@ -9,7 +9,7 @@ from india_banking_connector.india_banking_connector.doctype.bank_request_log.ba
 	create_api_log,
 )
 
-from btbanking.icici_crypto import decrypt_response, encrypt_request
+from aubanking.icici_crypto import decrypt_response, encrypt_request
 
 
 class ICICIHybridMixin:
