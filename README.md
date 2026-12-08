@@ -11,7 +11,7 @@ You can install this app using the [bench](https://github.com/frappe/bench) CLI:
 
 ```bash
 cd $PATH_TO_YOUR_BENCH
-bench get-app https://github.com/amansfrappe/aubanking --branch AU
+bench get-app https://github.com/amansfrappe/aubanking --branch au
 bench --site your-site install-app aubanking
 ```
 
