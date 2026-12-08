@@ -24,7 +24,7 @@ Other operations delegate to the installed connector's implementation.
 Install `india_banking_connector` version 16 first, then this app on the same site:
 
 ```sh
-bench get-app https://github.com/amansfrappe/aubanking --branch Bt
+bench get-app https://github.com/amansfrappe/aubanking --branch AU
 bench --site your-site install-app aubanking
 bench --site your-site migrate
 bench restart
