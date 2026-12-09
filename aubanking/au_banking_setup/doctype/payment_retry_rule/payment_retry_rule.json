@@ -1,0 +1,64 @@
+{
+ "doctype": "DocType",
+ "name": "Payment Retry Rule",
+ "module": "AU Banking Setup",
+ "engine": "InnoDB",
+ "istable": 1,
+ "editable_grid": 1,
+ "fields": [
+  {
+   "fieldname": "bank",
+   "fieldtype": "Link",
+   "label": "Bank",
+   "options": "Bank",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "transfer_mode",
+   "fieldtype": "Link",
+   "label": "Transfer Mode",
+   "options": "Mode of Transfer",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "max_attempts",
+   "fieldtype": "Int",
+   "label": "Max Attempts",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "retry_after_minutes",
+   "fieldtype": "Int",
+   "label": "Retry After Minutes",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "retry_on_timeout",
+   "fieldtype": "Check",
+   "label": "Retry On Timeout",
+   "default": "0"
+  },
+  {
+   "fieldname": "retry_on_connection_error",
+   "fieldtype": "Check",
+   "label": "Retry On Connection Error",
+   "default": "0"
+  },
+  {
+   "fieldname": "retry_on_bank_failure",
+   "fieldtype": "Check",
+   "label": "Retry On Bank Failure",
+   "default": "0"
+  }
+ ],
+ "field_order": [
+  "bank",
+  "transfer_mode",
+  "max_attempts",
+  "retry_after_minutes",
+  "retry_on_timeout",
+  "retry_on_connection_error",
+  "retry_on_bank_failure"
+ ],
+ "permissions": []
+}

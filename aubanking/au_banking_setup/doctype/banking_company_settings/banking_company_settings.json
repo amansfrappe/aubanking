@@ -1,0 +1,136 @@
+{
+ "doctype": "DocType",
+ "name": "Banking Company Settings",
+ "module": "AU Banking Setup",
+ "engine": "InnoDB",
+ "field_order": [
+  "company",
+  "enabled",
+  "validate_cutoff",
+  "allow_holiday_payments",
+  "banking_timezone",
+  "bank_holiday_list",
+  "cutoff_rules",
+  "default_max_retry_attempts",
+  "default_retry_delay_minutes",
+  "retry_rules",
+  "default_mode_of_transfer",
+  "default_transfer_mode",
+  "release_role",
+  "maker_checker",
+  "account_verification"
+ ],
+ "fields": [
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1,
+   "unique": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "enabled",
+   "fieldtype": "Select",
+   "label": "Enabled",
+   "options": "\nYes\nNo"
+  },
+  {
+   "fieldname": "validate_cutoff",
+   "fieldtype": "Select",
+   "label": "Validate Cutoff",
+   "options": "\nYes\nNo"
+  },
+  {
+   "fieldname": "allow_holiday_payments",
+   "fieldtype": "Select",
+   "label": "Allow Holiday Payments",
+   "options": "\nYes\nNo"
+  },
+  {
+   "fieldname": "banking_timezone",
+   "fieldtype": "Autocomplete",
+   "label": "Banking Timezone"
+  },
+  {
+   "fieldname": "bank_holiday_list",
+   "fieldtype": "Link",
+   "label": "Bank Holiday List",
+   "options": "Holiday List"
+  },
+  {
+   "fieldname": "cutoff_rules",
+   "fieldtype": "Table",
+   "label": "Cutoff Rules",
+   "options": "Bank Cut-off Rule"
+  },
+  {
+   "fieldname": "default_max_retry_attempts",
+   "fieldtype": "Int",
+   "label": "Default Max Retry Attempts"
+  },
+  {
+   "fieldname": "default_retry_delay_minutes",
+   "fieldtype": "Int",
+   "label": "Default Retry Delay Minutes"
+  },
+  {
+   "fieldname": "retry_rules",
+   "fieldtype": "Table",
+   "label": "Retry Rules",
+   "options": "Payment Retry Rule"
+  },
+  {
+   "fieldname": "default_mode_of_transfer",
+   "fieldtype": "Link",
+   "label": "Default Mode Of Transfer",
+   "options": "Mode of Transfer"
+  },
+  {
+   "fieldname": "default_transfer_mode",
+   "fieldtype": "Select",
+   "label": "Default Transfer Mode",
+   "options": "\nSingle\nBulk"
+  },
+  {
+   "fieldname": "release_role",
+   "fieldtype": "Link",
+   "label": "Release Role",
+   "options": "Role"
+  },
+  {
+   "fieldname": "maker_checker",
+   "fieldtype": "Select",
+   "label": "Maker Checker",
+   "options": "\nYes\nNo"
+  },
+  {
+   "fieldname": "account_verification",
+   "fieldtype": "Select",
+   "label": "Account Verification",
+   "options": "\nNone\nManual\nName inquiry"
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1
+  },
+  {
+   "role": "Banking Administrator",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1
+  }
+ ],
+ "track_changes": 1,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "autoname": "field:company",
+ "naming_rule": "By fieldname"
+}

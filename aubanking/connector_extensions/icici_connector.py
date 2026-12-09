@@ -1,4 +1,4 @@
-"""ICICI Connector customisations (VE-108); the Aerele app itself is never forked.
+"""ICICI Connector customisations; the dependency's implementation remains unchanged.
 
 - `validate`: guards from real UAT failures (an endpoint URL saved with spaces,
   a certificate attached as the Private Key).

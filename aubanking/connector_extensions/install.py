@@ -1,6 +1,6 @@
 from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
 
-from aubanking.overrides.icici_connector import HYBRID_CBC, HYBRID_GCM
+from aubanking.connector_extensions.icici_connector import HYBRID_CBC, HYBRID_GCM
 
 CUSTOM_FIELDS = {
 	"ICICI Connector": [

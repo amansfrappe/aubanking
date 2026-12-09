@@ -1,0 +1,63 @@
+{
+ "doctype": "Workspace",
+ "name": "Banking Setup",
+ "label": "Banking Setup",
+ "title": "Banking Setup",
+ "module": "AU Banking Setup",
+ "app": "aubanking",
+ "public": 1,
+ "standard": 1,
+ "type": "Workspace",
+ "content": "[{\"id\": \"sc0\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Banking Settings\", \"col\": 4}}, {\"id\": \"sc1\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Banking Company Settings\", \"col\": 4}}, {\"id\": \"sc2\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Payment Order\", \"col\": 4}}, {\"id\": \"sc3\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"India Banking Connector\", \"col\": 4}}, {\"id\": \"sc4\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Bank Transaction\", \"col\": 4}}, {\"id\": \"sc5\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Bank Reconciliation Tool\", \"col\": 4}}]",
+ "shortcuts": [
+  {
+   "label": "Banking Settings",
+   "link_to": "Banking Settings",
+   "type": "DocType",
+   "doc_view": "List"
+  },
+  {
+   "label": "Banking Company Settings",
+   "link_to": "Banking Company Settings",
+   "type": "DocType",
+   "doc_view": "List"
+  },
+  {
+   "label": "Payment Order",
+   "link_to": "Payment Order",
+   "type": "DocType",
+   "doc_view": "List"
+  },
+  {
+   "label": "India Banking Connector",
+   "link_to": "India Banking Connector",
+   "type": "DocType",
+   "doc_view": "List"
+  },
+  {
+   "label": "Bank Transaction",
+   "link_to": "Bank Transaction",
+   "type": "DocType",
+   "doc_view": "List"
+  },
+  {
+   "label": "Bank Reconciliation Tool",
+   "link_to": "Bank Reconciliation Tool",
+   "type": "DocType",
+   "doc_view": "List"
+  }
+ ],
+ "links": [],
+ "roles": [
+  {
+   "role": "Banking Administrator"
+  },
+  {
+   "role": "System Manager"
+  }
+ ],
+ "charts": [],
+ "number_cards": [],
+ "quick_lists": [],
+ "custom_blocks": []
+}
