@@ -27,6 +27,12 @@ The existing ICICI encryption/token extensions and public-file PKI validation
 remain available. Their `btb_` fields are retained to preserve connector behavior.
 Bank connectors and bank transport remain owned by the required apps.
 
+Connector extensions enforce configured payment windows, select single/bulk mode
+per order and track bank outcomes without replacing the dependency's transport.
+ICICI Registration Status uses hybrid encryption; statement fetches reuse the
+dependency. See [Bank Connectors](aubanking/connector_extensions/README.md) for
+configuration, supported behavior and milestone boundaries.
+
 ## Tests
 
 ```sh
@@ -35,4 +41,5 @@ bench --site your-site run-tests --app aubanking
 
 ## License
 
-MIT. No dependency source is copied into this app.
+MIT. No GPL dependency source is copied into this app. MIT source attribution is
+preserved in `THIRD_PARTY_NOTICES`.

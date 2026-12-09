@@ -1,8 +1,10 @@
 HOOKS = {
 	"extend_doctype_class": {
 		"ICICI Connector": "aubanking.connector_extensions.icici_connector.ICICIConnectorMixin",
+		"India Banking Connector": "aubanking.connector_extensions.india_banking_connector.AUIndiaBankingConnector",
 	},
 	"doc_events": {
-		"ICICI Connector": {"validate": "aubanking.connector_extensions.icici_connector.validate"},
+		"ICICI Connector": {"validate": ["aubanking.connector_extensions.icici_connector.validate", "aubanking.connector_extensions.bank_connector.validate_duplicate"]},
+		"HDFC Connector": {"validate": "aubanking.connector_extensions.bank_connector.validate_duplicate"},
 	},
 }
