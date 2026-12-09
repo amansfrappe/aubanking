@@ -24,7 +24,9 @@ from cryptography.hazmat.primitives.asymmetric import padding
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from frappe import _
-from india_banking_connector.india_banking_connector.doctype.bank_request_log.bank_request_log import create_api_log
+from india_banking_connector.india_banking_connector.doctype.bank_request_log.bank_request_log import (
+	create_api_log,
+)
 
 PRIVATE_KEY_MARKER = "-----BEGIN RSA PRIVATE KEY-----"
 
@@ -83,9 +85,14 @@ class ICICIConnectorMixin:
 			data=self.get_encrypted_payload("registration_status"),
 			timeout=(10, 60),
 		)
-		log_id = create_api_log(response, action="Registration Status",
+		log_id = create_api_log(
+			response,
+			action="Registration Status",
 			account_config=self.get_account_config("registration_status"),
-			ref_doctype=self.doc.doctype, ref_docname=self.doc.name, connector=self)
+			ref_doctype=self.doc.doctype,
+			ref_docname=self.doc.name,
+			connector=self,
+		)
 		result = self.get_decrypted_response(response, "registration_status", log_id)
 		if result.status == "success":
 			self.db_set("registration_status", "Registered")
@@ -182,7 +189,10 @@ class ICICIConnectorMixin:
 		if not self.btb_encryption and method != "registration_status":
 			return super().get_decrypted_response(response, method, log_id)
 		if not response.ok:
-			return frappe._dict(status="Request Failure", message=_("Bank request failed (HTTP {0}).").format(response.status_code))
+			return frappe._dict(
+				status="Request Failure",
+				message=_("Bank request failed (HTTP {0}).").format(response.status_code),
+			)
 
 		packet = response.json()
 		data = self.decrypt_packet(packet, method) if packet.get("encryptedKey") else packet
