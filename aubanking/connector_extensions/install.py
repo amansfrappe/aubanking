@@ -3,6 +3,12 @@ from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
 from aubanking.connector_extensions.icici_connector import HYBRID_CBC, HYBRID_GCM
 
 CUSTOM_FIELDS = {
+	"Payment Order": [
+		{"fieldname": "aub_transfer_mode", "label": "Transfer Mode", "fieldtype": "Select", "options": "\nSingle\nBulk", "allow_on_submit": 1},
+		{"fieldname": "aub_banking_status", "label": "Banking Status", "fieldtype": "Select", "options": "Draft\nQueued\nBlocked by Window\nReleased\nPartly Paid\nPaid\nFailed\nRetry Scheduled", "default": "Draft", "read_only": 1, "allow_on_submit": 1},
+		{"fieldname": "aub_window_checked_at", "label": "Window Checked At", "fieldtype": "Datetime", "read_only": 1, "allow_on_submit": 1},
+		{"fieldname": "aub_cutoff_rule", "label": "Cut-off Rule", "fieldtype": "Data", "read_only": 1, "allow_on_submit": 1},
+	],
 	"ICICI Connector": [
 		{
 			"fieldname": "btb_api_secret",

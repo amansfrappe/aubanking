@@ -24,6 +24,7 @@ from cryptography.hazmat.primitives.asymmetric import padding
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from frappe import _
+from india_banking_connector.india_banking_connector.doctype.bank_request_log.bank_request_log import create_api_log
 
 PRIVATE_KEY_MARKER = "-----BEGIN RSA PRIVATE KEY-----"
 
@@ -71,6 +72,33 @@ def check_private_key(doc):
 
 
 class ICICIConnectorMixin:
+	@frappe.whitelist()
+	def registration_inquiry(self):
+		self.check_permission("write")
+		self.bulk_transaction = False
+		self.update_client_details("registration_status")
+		response = requests.post(
+			self.urls.registration_status,
+			headers={**self.headers(), "content-type": "application/json"},
+			data=self.get_encrypted_payload("registration_status"),
+			timeout=(10, 60),
+		)
+		log_id = create_api_log(response, action="Registration Status",
+			account_config=self.get_account_config("registration_status"),
+			ref_doctype=self.doc.doctype, ref_docname=self.doc.name, connector=self)
+		result = self.get_decrypted_response(response, "registration_status", log_id)
+		if result.status == "success":
+			self.db_set("registration_status", "Registered")
+		frappe.msgprint(result.message or _("Registration status could not be fetched."))
+		return result
+
+	def get_formated_response(self, data, res_dict, method):
+		if method == "registration_status":
+			data = json.loads(data) if isinstance(data, str) else dict(data)
+			if str(data.get("RESPONSE", "")).upper() == "SUCCESS":
+				data["RESPONSE"] = "Success"
+		return super().get_formated_response(data, res_dict, method)
+
 	def headers(self, mode_of_transfer=None, params=None):
 		headers = super().headers(mode_of_transfer, params)
 		if self.btb_encryption:
@@ -112,13 +140,13 @@ class ICICIConnectorMixin:
 		return token
 
 	def get_encrypted_payload(self, method):
-		if not self.btb_encryption:
+		if not self.btb_encryption and method != "registration_status":
 			return super().get_encrypted_payload(method)
 
 		data = json.dumps(self.get_account_config(method)).encode()
 		public_key = self.load_icici_public_key()
 
-		if self.btb_encryption == HYBRID_GCM:
+		if self.btb_encryption == HYBRID_GCM and method != "registration_status":
 			# Merchant Hybrid Cryptography Guide: AES-256-GCM, RSA-OAEP-SHA256, IV prepended.
 			key = AESGCM.generate_key(bit_length=256)
 			iv = os.urandom(12)
@@ -151,33 +179,38 @@ class ICICIConnectorMixin:
 		)
 
 	def get_decrypted_response(self, response, method, log_id=None):
-		if not self.btb_encryption or not response.ok:
+		if not self.btb_encryption and method != "registration_status":
 			return super().get_decrypted_response(response, method, log_id)
+		if not response.ok:
+			return frappe._dict(status="Request Failure", message=_("Bank request failed (HTTP {0}).").format(response.status_code))
 
 		packet = response.json()
-		data = self.decrypt_packet(packet) if packet.get("encryptedKey") else packet
+		data = self.decrypt_packet(packet, method) if packet.get("encryptedKey") else packet
 		self.set_decrypted_response(log_id, data)
 
 		res_dict = frappe._dict()
 		self.get_formated_response(data, res_dict, method)
 		return res_dict
 
-	def decrypt_packet(self, packet):
+	def decrypt_packet(self, packet, method=None):
 		private_key = serialization.load_pem_private_key(self.read_file(self.private_key), password=None)
 		oaep = (packet.get("oaepHashingAlgorithm") or "NONE").upper()
+		if oaep not in ("NONE", "SHA-256"):
+			raise ValueError("Unsupported response RSA padding")
 		key = private_key.decrypt(
 			b64decode(packet["encryptedKey"]),
 			padding.PKCS1v15() if oaep == "NONE" else OAEP_SHA256,
 		)
 		raw = b64decode(packet["encryptedData"])
 
-		if self.btb_encryption == HYBRID_GCM:
+		if self.btb_encryption == HYBRID_GCM and method != "registration_status":
 			iv, ciphertext = (b64decode(packet["iv"]), raw) if packet.get("iv") else (raw[:12], raw[12:])
 			return AESGCM(key).decrypt(iv, ciphertext, None).decode()
 
-		decryptor = Cipher(algorithms.AES(key), modes.CBC(raw[:16])).decryptor()
+		iv, ciphertext = (b64decode(packet["iv"]), raw) if packet.get("iv") else (raw[:16], raw[16:])
+		decryptor = Cipher(algorithms.AES(key), modes.CBC(iv)).decryptor()
 		unpadder = sym_padding.PKCS7(128).unpadder()
-		plain = decryptor.update(raw[16:]) + decryptor.finalize()
+		plain = decryptor.update(ciphertext) + decryptor.finalize()
 		return (unpadder.update(plain) + unpadder.finalize()).decode()
 
 	def load_icici_public_key(self):
