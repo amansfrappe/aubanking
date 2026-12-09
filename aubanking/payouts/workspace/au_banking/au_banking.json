@@ -1,0 +1,93 @@
+{
+ "doctype": "Workspace",
+ "name": "AU Banking",
+ "label": "AU Banking",
+ "title": "AU Banking",
+ "module": "Payouts",
+ "app": "aubanking",
+ "public": 1,
+ "standard": 1,
+ "type": "Workspace",
+ "content": "[{\"id\": \"title\", \"type\": \"header\", \"data\": {\"text\": \"<b>Banking</b>\", \"col\": 12}}, {\"id\": \"card0\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Payouts pending release\", \"col\": 4}}, {\"id\": \"card1\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Payouts failed today\", \"col\": 4}}, {\"id\": \"card2\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Amount paid this month\", \"col\": 4}}, {\"id\": \"link0\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Payment Order\", \"col\": 4}}, {\"id\": \"link1\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Banking Company Settings\", \"col\": 4}}, {\"id\": \"link2\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"India Banking Connector\", \"col\": 4}}, {\"id\": \"link3\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Bank Transaction\", \"col\": 4}}, {\"id\": \"link4\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Bank Reconciliation\", \"col\": 4}}, {\"id\": \"link5\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Payout Register\", \"col\": 4}}, {\"id\": \"link6\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Failed & Pending Payouts\", \"col\": 4}}, {\"id\": \"link7\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Payout Attempts\", \"col\": 4}}]",
+ "shortcuts": [
+  {
+   "label": "Payment Order",
+   "link_to": "Payment Order",
+   "type": "DocType",
+   "doc_view": "List"
+  },
+  {
+   "label": "Banking Company Settings",
+   "link_to": "Banking Company Settings",
+   "type": "DocType",
+   "doc_view": "List"
+  },
+  {
+   "label": "India Banking Connector",
+   "link_to": "India Banking Connector",
+   "type": "DocType",
+   "doc_view": "List"
+  },
+  {
+   "label": "Bank Transaction",
+   "link_to": "Bank Transaction",
+   "type": "DocType",
+   "doc_view": "List"
+  },
+  {
+   "label": "Bank Reconciliation",
+   "link_to": "Bank Reconciliation Tool",
+   "type": "DocType"
+  },
+  {
+   "label": "Payout Register",
+   "link_to": "Payout Register",
+   "type": "Report",
+   "is_query_report": 1
+  },
+  {
+   "label": "Failed & Pending Payouts",
+   "link_to": "Failed & Pending Payouts",
+   "type": "Report",
+   "is_query_report": 1
+  },
+  {
+   "label": "Payout Attempts",
+   "link_to": "Payout Attempts",
+   "type": "Report",
+   "is_query_report": 1
+  }
+ ],
+ "links": [],
+ "roles": [
+  {
+   "role": "Banking Administrator"
+  },
+  {
+   "role": "System Manager"
+  },
+  {
+   "role": "Bank Payout Maker"
+  },
+  {
+   "role": "Bank Payout Approver"
+  }
+ ],
+ "charts": [],
+ "number_cards": [
+  {
+   "number_card_name": "Payouts pending release",
+   "label": "Payouts pending release"
+  },
+  {
+   "number_card_name": "Payouts failed today",
+   "label": "Payouts failed today"
+  },
+  {
+   "number_card_name": "Amount paid this month",
+   "label": "Amount paid this month"
+  }
+ ],
+ "quick_lists": [],
+ "custom_blocks": []
+}
