@@ -1,16 +1,50 @@
 # Banking
 
-Banking enhancements for Frappe and ERPNext v16. Requires `erpnext`, `india_banking`
-and `india_banking_connector`; `aufrappe` is optional.
+Banking enhancements for Frappe and ERPNext v16: Company-scoped settings,
+maker-checker payout release, connector extensions and bank outcome hooks.
+
+## Dependencies and consumers
+
+Required apps, installed in this order:
+
+1. `frappe`: document framework, permissions and background jobs.
+2. `erpnext`: Companies, Bank Accounts, Payment Entries and Payment Orders.
+3. `india_banking`: ERP-side payment summaries, initiation and status polling.
+4. `india_banking_connector`: bank API transport, credentials and encryption.
+5. `aubanking`: the enhancement layer; bank transport is never duplicated.
+
+Use the `version-16` branches of `UnityAppSuite/india-banking` and
+`UnityAppSuite/india-banking-connector` for the two banking dependencies.
+Optional `aufrappe` supplies `aufrappe.config.get` for inherited settings;
+without it the local resolver follows the same Company-parent order.
+
+Optional consumers are [auhrms](https://github.com/amansfrappe/auhrms)
+(spec: `docs/school/apps/auhrms.md`) for salary, reimbursement and final-settlement
+payouts, and aufees (spec: `docs/school/apps/aufees.md`) for refunds and grants. They use
+`aubanking.api.create_payment_order` and `aubanking_payout_status_changed`;
+aufees also consumes account verification. The statement-created hook and
+payout-source registry remain later milestones, not available integrations.
 
 ## Installation
 
 ```sh
+bench get-app https://github.com/UnityAppSuite/india-banking --branch version-16
+bench get-app https://github.com/UnityAppSuite/india-banking-connector --branch version-16
 bench get-app https://github.com/amansfrappe/aubanking --branch version-16
+bench --site your-site install-app erpnext
+bench --site your-site install-app india_banking
+bench --site your-site install-app india_banking_connector
 bench --site your-site install-app aubanking
+bench --site your-site migrate
 ```
 
 ## Configuration
+
+Configure Company country and bank accounts first, then the dependencies' India
+Banking Connector and Connector Settings (credentials stay there). Set Banking
+Settings global defaults, then Banking Company Settings for each participating
+Company; enable banking only for India leaf Companies. Configure transfer mode,
+release role and maker-checker before assigning makers and approvers.
 
 Banking Settings provides global defaults. Banking Company Settings overrides them
 per Company, inheriting through its parents. Blank overrides inherit; Yes and No
@@ -57,9 +91,11 @@ The current dependency mapper ignores explicit beneficiary accounts: this app
 constructs Payment Entry references and reuses the fork's summary builder instead;
 the Journal Entry mapper is reused directly. No dependency code is copied.
 
-## Tests
+## Local lint and tests
 
 ```sh
+uvx pre-commit run --all-files
+python scripts/check_tests.py aubanking
 bench --site your-site run-tests --app aubanking
 ```
 
