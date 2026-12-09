@@ -8,7 +8,9 @@ from aubanking.connector_extensions.icici_connector import ICICIConnectorMixin, 
 
 class TestICICIConnector(IntegrationTestCase):
 	def test_validation_cleans_endpoint_whitespace(self):
-		doc = frappe._dict(private_key=None, api_endpoints=[frappe._dict(url=" https://bank.example/ token\n")])
+		doc = frappe._dict(
+			private_key=None, api_endpoints=[frappe._dict(url=" https://bank.example/ token\n")]
+		)
 		validate(doc)
 		self.assertEqual(doc.api_endpoints[0].url, "https://bank.example/token")
 

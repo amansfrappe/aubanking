@@ -21,22 +21,42 @@ class TestBankingSettings(IntegrationTestCase):
 		self.school = self.company("School", self.group.name, is_group=1)
 		self.branch = self.company("Branch", self.school.name)
 		self.single = frappe.get_single("Banking Settings")
-		self.single.update({"default_max_retry_attempts": 3, "enabled": 0, "validate_cutoff": 0,
-			"banking_timezone": "", "bank_holiday_list": "", "cutoff_rules": [], "retry_rules": []})
+		self.single.update(
+			{
+				"default_max_retry_attempts": 3,
+				"enabled": 0,
+				"validate_cutoff": 0,
+				"banking_timezone": "",
+				"bank_holiday_list": "",
+				"cutoff_rules": [],
+				"retry_rules": [],
+			}
+		)
 		self.single.save()
 		if "aufrappe" in frappe.get_installed_apps():
 			from aufrappe.config import invalidate
+
 			invalidate()
 			self.addCleanup(invalidate)
 
 	def company(self, label, parent=None, is_group=0):
 		suffix = frappe.generate_hash(length=6)
-		return frappe.get_doc({"doctype": "Company", "company_name": f"_Test Banking {label} {suffix}",
-			"abbr": suffix, "country": "India", "default_currency": "INR",
-			"parent_company": parent, "is_group": is_group}).insert()
+		return frappe.get_doc(
+			{
+				"doctype": "Company",
+				"company_name": f"_Test Banking {label} {suffix}",
+				"abbr": suffix,
+				"country": "India",
+				"default_currency": "INR",
+				"parent_company": parent,
+				"is_group": is_group,
+			}
+		).insert()
 
 	def override(self, company, **values):
-		return frappe.get_doc({"doctype": "Banking Company Settings", "company": company.name, **values}).insert()
+		return frappe.get_doc(
+			{"doctype": "Banking Company Settings", "company": company.name, **values}
+		).insert()
 
 	def assert_resolution(self):
 		group = self.override(self.group, default_max_retry_attempts="7", enabled="Yes")
@@ -52,8 +72,10 @@ class TestBankingSettings(IntegrationTestCase):
 		branch.save()
 		self.assertIs(settings.get(self.branch.name, "enabled"), True)
 		self.assertIs(settings.get(None, "validate_cutoff", True), False)
-		self.assertEqual(settings.get(self.branch.name, "banking_timezone"),
-			frappe.db.get_single_value("System Settings", "time_zone"))
+		self.assertEqual(
+			settings.get(self.branch.name, "banking_timezone"),
+			frappe.db.get_single_value("System Settings", "time_zone"),
+		)
 		self.assertEqual(settings.get(None, "bank_holiday_list", "fallback"), "fallback")
 
 	def test_resolution_without_aufrappe(self):
@@ -68,18 +90,29 @@ class TestBankingSettings(IntegrationTestCase):
 	def test_rule_tables_replace_instead_of_merge(self):
 		self.single.append("cutoff_rules", {"start_time": "08:00:00", "cutoff_time": "17:00:00"})
 		self.single.save()
-		school = self.override(self.school, cutoff_rules=[{"start_time": "09:00:00", "cutoff_time": "16:00:00"}])
-		branch = self.override(self.branch, cutoff_rules=[{"start_time": "10:00:00", "cutoff_time": "15:00:00"}])
+		school = self.override(
+			self.school, cutoff_rules=[{"start_time": "09:00:00", "cutoff_time": "16:00:00"}]
+		)
+		branch = self.override(
+			self.branch, cutoff_rules=[{"start_time": "10:00:00", "cutoff_time": "15:00:00"}]
+		)
 		for doc, expected in ((branch, "10:00:00"), (school, "09:00:00")):
 			for optional in (False, True):
 				if optional and "aufrappe" not in frappe.get_installed_apps():
 					continue
-				with nullcontext() if optional else patch.object(settings, "get_installed_apps", return_value=[]):
+				with (
+					nullcontext()
+					if optional
+					else patch.object(settings, "get_installed_apps", return_value=[])
+				):
 					rows = settings.get(self.branch.name, "cutoff_rules")
 					self.assertEqual([get_time(row["start_time"]) for row in rows], [get_time(expected)])
 			doc.cutoff_rules = []
 			doc.save()
-		self.assertEqual([get_time(row["start_time"]) for row in settings.get(self.branch.name, "cutoff_rules")], [get_time("08:00:00")])
+		self.assertEqual(
+			[get_time(row["start_time"]) for row in settings.get(self.branch.name, "cutoff_rules")],
+			[get_time("08:00:00")],
+		)
 
 	def test_install_is_idempotent_and_preserves_configuration(self):
 		self.single.default_max_retry_attempts = 8
@@ -90,7 +123,9 @@ class TestBankingSettings(IntegrationTestCase):
 			self.assertEqual(frappe.db.count("Role", {"role_name": role}), 1)
 		for doctype, fields in CUSTOM_FIELDS.items():
 			for field in fields:
-				self.assertEqual(frappe.db.count("Custom Field", {"dt": doctype, "fieldname": field["fieldname"]}), 1)
+				self.assertEqual(
+					frappe.db.count("Custom Field", {"dt": doctype, "fieldname": field["fieldname"]}), 1
+				)
 		self.assertEqual(frappe.get_single("Banking Settings").default_max_retry_attempts, 8)
 
 	def test_blank_retry_overrides_inherit_and_zero_is_explicit(self):
@@ -114,6 +149,8 @@ class TestBankingSettings(IntegrationTestCase):
 			for value in ("abc", "-1", "1.5"):
 				with self.subTest(field=field, value=value), self.assertRaises(frappe.ValidationError):
 					self.override(self.branch, **{field: value})
-		branch = self.override(self.branch, default_max_retry_attempts=" 007 ", default_retry_delay_minutes=" 3000 ")
+		branch = self.override(
+			self.branch, default_max_retry_attempts=" 007 ", default_retry_delay_minutes=" 3000 "
+		)
 		self.assertEqual(branch.default_max_retry_attempts, "7")
 		self.assertEqual(settings.get(self.branch.name, "default_retry_delay_minutes"), 3000)

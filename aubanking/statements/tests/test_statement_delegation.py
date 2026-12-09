@@ -12,5 +12,7 @@ class TestStatementDelegation(IntegrationTestCase):
 		class Connector(ICICIConnectorMixin, Base):
 			btb_encryption = ""
 
-		self.assertEqual(Connector().get_encrypted_payload("get_bank_statement"),
-			{"method": "get_bank_statement", "dependency_payload": True})
+		self.assertEqual(
+			Connector().get_encrypted_payload("get_bank_statement"),
+			{"method": "get_bank_statement", "dependency_payload": True},
+		)
