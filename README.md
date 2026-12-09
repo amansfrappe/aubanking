@@ -36,6 +36,27 @@ ICICI Registration Status uses hybrid encryption; statement fetches reuse the
 dependency. See [Bank Connectors](aubanking/connector_extensions/README.md) for
 configuration, supported behavior and milestone boundaries.
 
+Enable banking for each India leaf Company, assign Bank Payout Maker and Bank
+Payout Approver, and configure the Company's release role and maker-checker policy.
+The creator and submitter cannot release the same order when maker-checker is on.
+The release role also needs Payment Order write access and Company permission.
+Release, refresh and retry are available on submitted Payment Orders; retries
+accept only bank-confirmed Failed or Rejected rows, never unresolved payments.
+
+Consumers call `aubanking.api.create_payment_order`,
+`create_payment_order_from_bank_entry`, `release_payout`, `refresh_payout_status`,
+`retry_payout` and `verify_account`. Account inquiry uses a connector's optional
+`verify_account` method; the current ICICI/HDFC connectors require manual
+verification by an approver. Verification is cleared when account details change.
+Subscribe to `aubanking_payout_status_changed(payment_order, row_id, old, new)`
+for the fork's row statuses; Processed means paid.
+
+Payout Source is stored as a code until the M5 registry provides its Link target.
+M4 adds attempts, renewed bank references and automated retry/window scheduling.
+The current dependency mapper ignores explicit beneficiary accounts: this app
+constructs Payment Entry references and reuses the fork's summary builder instead;
+the Journal Entry mapper is reused directly. No dependency code is copied.
+
 ## Tests
 
 ```sh
