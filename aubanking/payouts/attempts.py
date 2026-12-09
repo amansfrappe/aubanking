@@ -28,6 +28,7 @@ def policy(order, row):
 	)
 	rule = matching_rule(order.company, "retry_rules", bank, row.mode_of_transfer)
 	return frappe._dict(
+		rule_name=rule.get("name") if rule else "Company defaults",
 		max_attempts=int(
 			rule.get("max_attempts")
 			if rule and rule.get("max_attempts") not in (None, "")
@@ -92,6 +93,7 @@ def begin(order, rows):
 				"started_at": now_datetime(),
 				"status": "Pending",
 				"is_retry": int(previous is not None or bool(row.get("aub_retry_pending"))),
+				"retry_rule": policy(order, row).rule_name,
 			},
 		)
 		attempt.db_insert()

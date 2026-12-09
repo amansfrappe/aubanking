@@ -1,0 +1,22 @@
+{
+ "doctype": "Report",
+ "name": "Failed & Pending Payouts",
+ "ref_doctype": "Payment Order",
+ "report_type": "Script Report",
+ "is_standard": "Yes",
+ "module": "Payouts",
+ "roles": [
+  {
+   "role": "System Manager"
+  },
+  {
+   "role": "Banking Administrator"
+  },
+  {
+   "role": "Bank Payout Maker"
+  },
+  {
+   "role": "Bank Payout Approver"
+  }
+ ]
+}

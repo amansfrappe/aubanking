@@ -129,6 +129,25 @@ The current dependency mapper ignores explicit beneficiary accounts: this app
 constructs Payment Entry references and reuses the fork's summary builder instead;
 the Journal Entry mapper is reused directly. No dependency code is copied.
 
+## Reporting workspace
+
+Open **AU Banking** in Desk for Payment Order, Company Settings, connector,
+Bank Transaction and Bank Reconciliation shortcuts, plus these reports:
+
+- **Payout Register:** Company/source/status/transfer-mode/date filters, amounts,
+  UTR and attempt count.
+- **Failed & Pending Payouts:** unresolved and failed rows, optional minimum age
+  in hours, next retry and next window. Age starts at the latest attempt, or
+  order creation for a row never sent.
+- **Payout Attempts:** per-attempt reference, status, failure kind and timestamps;
+  date filters apply to attempt start, not order posting date.
+
+Every report and card checks Company read permission; explicit inaccessible
+Companies are refused. Amounts carry each Company's currency. The paid-this-month
+card requires one Company (or the user's default) to avoid summing currencies;
+without either it displays N/A. The other cards count submitted orders pending
+release and rows failed today, scoped to readable Companies.
+
 ## Local lint and tests
 
 ```sh
