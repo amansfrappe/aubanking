@@ -1,4 +1,5 @@
 HOOKS = {
+	"aubanking_payout_sources": {"Vendor": []},
 	"scheduler_events": {
 		"cron": {
 			"*/5 * * * *": [

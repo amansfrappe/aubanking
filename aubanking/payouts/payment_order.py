@@ -5,6 +5,7 @@ from frappe import _
 
 from aubanking.api import is_enabled
 from aubanking.au_banking_setup.settings import get
+from aubanking.payouts import sources
 
 
 def require_role(*roles):
@@ -65,6 +66,8 @@ def validate_bank_account(account, company, party_type=None, party=None):
 class AUPaymentOrder:
 	def validate(self):
 		if is_enabled(self.company):
+			if not self.aub_payout_source:
+				self.aub_payout_source = "Vendor"
 			check_company(self.company)
 			validate_bank_account(frappe.get_doc("Bank Account", self.company_bank_account), self.company)
 			for row in self.summary:
@@ -91,8 +94,11 @@ class AUPaymentOrder:
 
 
 def emit_status_changes(order, old):
+	changes = []
 	for row in order.summary:
 		previous = old.get(row.name)
 		if previous is not None and previous != row.payment_status:
+			changes.append((row.name, previous, row.payment_status))
 			for handler in frappe.get_hooks("aubanking_payout_status_changed"):
 				frappe.get_attr(handler)(order.name, row.name, previous, row.payment_status)
+	sources.notify(order, changes)

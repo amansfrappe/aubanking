@@ -2,6 +2,8 @@ import frappe
 from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
 from frappe.permissions import add_permission, update_permission_property
 
+from aubanking.payouts.sources import preserve_existing_sources, sync
+
 CUSTOM_FIELDS = {
 	"Payment Order Summary": [
 		{
@@ -40,7 +42,13 @@ CUSTOM_FIELDS = {
 			"allow_on_submit": 1,
 			"no_copy": 1,
 		},
-		{"fieldname": "aub_payout_source", "label": "Payout Source", "fieldtype": "Data", "read_only": 1},
+		{
+			"fieldname": "aub_payout_source",
+			"label": "Payout Source",
+			"fieldtype": "Link",
+			"options": "Payout Source",
+			"read_only": 1,
+		},
 		{
 			"fieldname": "aub_source_doctype",
 			"label": "Source DocType",
@@ -87,6 +95,8 @@ CUSTOM_FIELDS = {
 
 
 def setup():
+	preserve_existing_sources()
+	sync()
 	create_custom_fields(CUSTOM_FIELDS)
 	permissions = {
 		"Payment Order": {

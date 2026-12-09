@@ -1,0 +1,41 @@
+{
+ "doctype": "DocType",
+ "name": "Payout Source",
+ "module": "Payouts",
+ "autoname": "field:source_code",
+ "engine": "InnoDB",
+ "field_order": [
+  "source_code"
+ ],
+ "fields": [
+  {
+   "fieldname": "source_code",
+   "label": "Source Code",
+   "fieldtype": "Data",
+   "reqd": 1,
+   "unique": 1
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1
+  },
+  {
+   "role": "Banking Administrator",
+   "read": 1,
+   "write": 1,
+   "create": 1
+  },
+  {
+   "role": "Bank Payout Maker",
+   "read": 1
+  },
+  {
+   "role": "Bank Payout Approver",
+   "read": 1
+  }
+ ]
+}
