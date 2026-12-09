@@ -86,7 +86,27 @@ Subscribe to `aubanking_payout_status_changed(payment_order, row_id, old, new)`
 for the fork's row statuses; Processed means paid.
 
 Payout Source is stored as a code until the M5 registry provides its Link target.
-M4 adds attempts, renewed bank references and automated retry/window scheduling.
+Payout Attempts record each row's bank reference and outcome. Release outside a
+configured window becomes Queued; the five-minute scheduler dispatches it using
+the original approver's current permissions. Retry jobs obey Company policy and
+only resend bank-confirmed Failed/Rejected rows. Transport timeouts remain
+unresolved until the dependency's status poll confirms failure.
+
+Configure cut-off and retry rows in Banking Settings or Company overrides.
+Blank bank/mode matches all banks/modes (Mode of Transfer is a Link, not an `All`
+option). Blank counts inherit; zero disables retries or removes the delay.
+Maximum attempts means additional retries after the initial attempt. Automated
+bank-failure retries require the matching rule flag; manual retries bypass the
+failure-category flags, but not limits, delays or unresolved-outcome protection.
+`aubanking.api.check_payment_window` returns allowed/code/reason/next_open_at/rule;
+`is_retry_allowed` returns the aggregate decision and per-row details.
+
+Every attempt uses new row and batch references in the dependency payload; local
+Payment Order and summary names stay stable. Replies are mapped back only when
+their reference belongs to the current attempt, ignoring old duplicate replies.
+No bank transport or GPL dependency code is copied. Unlike the port source,
+invalid windows fail validation instead of silently allowing payments; holiday
+search uses the configured calendar without its arbitrary 14-day limit.
 The current dependency mapper ignores explicit beneficiary accounts: this app
 constructs Payment Entry references and reuses the fork's summary builder instead;
 the Journal Entry mapper is reused directly. No dependency code is copied.

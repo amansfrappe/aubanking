@@ -57,13 +57,13 @@
   },
   {
    "fieldname": "default_max_retry_attempts",
-   "fieldtype": "Int",
+   "fieldtype": "Data",
    "label": "Default Max Retry Attempts",
    "default": "3"
   },
   {
    "fieldname": "default_retry_delay_minutes",
-   "fieldtype": "Int",
+   "fieldtype": "Data",
    "label": "Default Retry Delay Minutes",
    "default": "15"
   },

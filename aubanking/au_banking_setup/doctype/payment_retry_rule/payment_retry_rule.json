@@ -22,13 +22,13 @@
   },
   {
    "fieldname": "max_attempts",
-   "fieldtype": "Int",
+   "fieldtype": "Data",
    "label": "Max Attempts",
    "in_list_view": 1
   },
   {
    "fieldname": "retry_after_minutes",
-   "fieldtype": "Int",
+   "fieldtype": "Data",
    "label": "Retry After Minutes",
    "in_list_view": 1
   },

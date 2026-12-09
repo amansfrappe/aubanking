@@ -126,7 +126,7 @@ class TestBankingSettings(IntegrationTestCase):
 				self.assertEqual(
 					frappe.db.count("Custom Field", {"dt": doctype, "fieldname": field["fieldname"]}), 1
 				)
-		self.assertEqual(frappe.get_single("Banking Settings").default_max_retry_attempts, 8)
+		self.assertEqual(frappe.get_single("Banking Settings").default_max_retry_attempts, "8")
 
 	def test_blank_retry_overrides_inherit_and_zero_is_explicit(self):
 		self.single.default_retry_delay_minutes = 30

@@ -1,43 +1,18 @@
 """Company-scoped guards around the dependency's request and status flow."""
 
 from contextlib import contextmanager
-from datetime import datetime
-from zoneinfo import ZoneInfo
+from copy import copy
 
 import frappe
 from frappe import _
-from frappe.utils import get_time, now_datetime
+from requests.exceptions import ConnectionError as BankConnectionError
+from requests.exceptions import Timeout
 
 from aubanking.api import is_enabled
 from aubanking.au_banking_setup.settings import get
+from aubanking.payouts import attempts
 from aubanking.payouts.payment_order import check_release, emit_status_changes
-
-
-def blocked_rule(company, bank, mode, at=None):
-	"""Return the blocking rule; blank transfer mode is the all-modes rule."""
-	if not get(company, "validate_cutoff", True):
-		return None
-	rules = [
-		r for r in get(company, "cutoff_rules", ()) if r.get("enabled") and r.get("bank") in (None, "", bank)
-	]
-	rule = next((r for r in rules if r.get("transfer_mode") == mode), None)
-	if rule is None:
-		rule = next((r for r in rules if r.get("transfer_mode") in (None, "", "All")), None)
-	if rule is None:
-		return None
-	zone = ZoneInfo(get(company, "banking_timezone") or "UTC")
-	current = at.astimezone(zone) if at else datetime.now(zone)
-	clock = current.time().replace(tzinfo=None)
-	start, end = rule.get("start_time"), rule.get("cutoff_time")
-	if (start and clock < get_time(start)) or (end and clock > get_time(end)):
-		return rule
-	holiday_list = rule.get("holiday_list") or get(company, "bank_holiday_list")
-	if holiday_list and not (
-		rule.get("allow_holiday_payment") or get(company, "allow_holiday_payments", False)
-	):
-		if frappe.db.exists("Holiday", {"parent": holiday_list, "holiday_date": current.date()}):
-			return rule
-	return None
+from aubanking.payouts.window import queue_if_closed
 
 
 def is_otp_challenge(response):
@@ -77,6 +52,32 @@ class AUIndiaBankingConnector:
 				for row in payload.doc.summary
 				if row.payment_status == "Pending" and not row.payment_initiated
 			]
+		if is_enabled(payment_order.company):
+			for row in payload.doc.summary:
+				attempt = attempts.latest(payment_order, row)
+				if attempt:
+					row.name = attempt.bank_reference
+			if self.bulk_transaction and payload.doc.summary:
+				batch = self.flags.aub_status_batch or next(
+					(item.batch_reference for item in reversed(payment_order.get("aub_attempts") or [])), None
+				)
+				if batch:
+					payload.doc.name = batch
+					payload.doc.file_sequence_number = next(
+						(
+							item.file_sequence_number
+							for item in payment_order.aub_attempts
+							if item.batch_reference == batch and item.file_sequence_number
+						),
+						"",
+					)
+					refs = {
+						item.bank_reference
+						for item in payment_order.aub_attempts
+						if item.batch_reference == batch
+					}
+					payload.doc.summary = [row for row in payload.doc.summary if row.name in refs]
+					payload.doc.total = sum(row.amount for row in payload.doc.summary)
 		return payload
 
 	def make_post_request(self, payment_order, otp=None, action=None, check_processed_payments=False):
@@ -87,18 +88,14 @@ class AUIndiaBankingConnector:
 			frappe.db.get_value("Payment Order", payment_order.name, "name", for_update=True)
 			payment_order.reload()
 			check_release(payment_order)
-			for row in payment_order.summary:
-				rule = blocked_rule(payment_order.company, self.bank, row.mode_of_transfer)
-				if rule is not None:
-					payment_order.db_set(
-						{
-							"aub_banking_status": "Blocked by Window",
-							"aub_window_checked_at": now_datetime(),
-							"aub_cutoff_rule": rule.get("name"),
-						},
-						update_modified=False,
-					)
-					return {"blocked_by_window": True, "rule": rule.get("name")}
+			payment_order.db_set("aub_released_by", frappe.session.user, update_modified=False)
+			pending = [
+				row
+				for row in payment_order.summary
+				if row.payment_status == "Pending" and not row.payment_initiated
+			]
+			if result := queue_if_closed(payment_order, self.bank, pending):
+				return result
 		with self.runtime_mode(payment_order):
 			if action == "initiate_payment" and not payment_order.get("aub_transfer_mode"):
 				payment_order.db_set(
@@ -107,7 +104,36 @@ class AUIndiaBankingConnector:
 			self.flags.aub_otp_required = False
 			if action == "initiate_payment":
 				payment_order.db_set("aub_released_by", frappe.session.user, update_modified=False)
-			result = super().make_post_request(payment_order, otp, action, check_processed_payments)
+			if action == "initiate_payment" and self.bulk_transaction:
+				attempts.begin(payment_order, pending)
+			try:
+				if (
+					action == "get_payment_status"
+					and self.bulk_transaction
+					and payment_order.get("aub_attempts")
+				):
+					batches = {
+						item.batch_reference
+						for row in payment_order.summary
+						if (item := attempts.latest(payment_order, row))
+						and row.payment_status in ("Pending", "Initiated", "On Hold")
+					}
+					result = None
+					for batch in batches:
+						self.flags.aub_status_batch = batch
+						result = super().make_post_request(
+							payment_order, otp, action, check_processed_payments
+						)
+				else:
+					result = super().make_post_request(payment_order, otp, action, check_processed_payments)
+			except (Timeout, BankConnectionError) as error:
+				if action != "initiate_payment":
+					raise
+				return attempts.unresolved(
+					payment_order, pending, "Timeout" if isinstance(error, Timeout) else "Connection Error"
+				)
+			finally:
+				self.flags.aub_status_batch = None
 			return (
 				{"otp_required": True} if self.flags.aub_otp_required or is_otp_challenge(result) else result
 			)
@@ -121,20 +147,32 @@ class AUIndiaBankingConnector:
 			summary.reload()
 			if summary.payment_initiated or summary.payment_status != "Pending":
 				return
-			rule = blocked_rule(payment_order.company, self.bank, summary.mode_of_transfer)
-			if rule is not None:
-				payment_order.db_set("aub_banking_status", "Blocked by Window", update_modified=False)
-				return {"blocked_by_window": True}
+			if result := queue_if_closed(payment_order, self.bank, [summary]):
+				return result
+			attempts.begin(payment_order, [summary])
 		if self.flags.aub_otp_required:
 			return {"otp_required": True}
 		original = self.bulk_transaction
 		self.bulk_transaction = 0
 		try:
-			return super().make_single_request(payment_order, summary)
+			outgoing = copy(summary)
+			if attempt := attempts.latest(payment_order, summary):
+				outgoing.name = attempt.bank_reference
+			try:
+				return super().make_single_request(payment_order, outgoing)
+			except (Timeout, BankConnectionError) as error:
+				if self.action != "initiate_payment":
+					raise
+				return attempts.unresolved(
+					payment_order, [summary], "Timeout" if isinstance(error, Timeout) else "Connection Error"
+				)
 		finally:
 			self.bulk_transaction = original
 
 	def verify_response(self, response, payment_order):
+		if is_enabled(payment_order.company):
+			frappe.db.get_value("Payment Order", payment_order.name, "name", for_update=True)
+			payment_order.reload()
 		if (
 			is_enabled(payment_order.company)
 			and response.ok
@@ -142,15 +180,42 @@ class AUIndiaBankingConnector:
 		):
 			self.flags.aub_otp_required = True
 			return
+		if is_enabled(payment_order.company) and self.bulk_transaction:
+			details = self.get_response_details(response)
+			if details.get("file_sequence_number"):
+				batch = self.flags.aub_status_batch or (
+					payment_order.aub_attempts[-1].batch_reference
+					if payment_order.get("aub_attempts")
+					else None
+				)
+				for attempt in payment_order.get("aub_attempts") or []:
+					if attempt.batch_reference == batch:
+						attempt.db_set(
+							"file_sequence_number", details.file_sequence_number, update_modified=False
+						)
 		old = {row.name: row.payment_status for row in payment_order.summary}
-		result = super().verify_response(response, payment_order)
+		self.flags.aub_response_order = payment_order
+		try:
+			result = super().verify_response(response, payment_order)
+		finally:
+			self.flags.aub_response_order = None
 		if is_enabled(payment_order.company):
 			emit_status_changes(payment_order, old)
+			attempts.record_results(payment_order)
 		return result
+
+	def get_response_details(self, response):
+		details = super().get_response_details(response)
+		order = self.flags.aub_response_order
+		return attempts.map_response(order, details) if order and is_enabled(order.company) else details
 
 	def update_payment_status(self, payment_order):
 		result = super().update_payment_status(payment_order)
 		if is_enabled(payment_order.company):
+			if payment_order.get("aub_banking_status") == "Queued" and any(
+				row.payment_status == "Pending" and not row.payment_initiated for row in payment_order.summary
+			):
+				return result
 			statuses = {row.payment_status for row in payment_order.summary}
 			if statuses == {"Processed"}:
 				status = "Paid"

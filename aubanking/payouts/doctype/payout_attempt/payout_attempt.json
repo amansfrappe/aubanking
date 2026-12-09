@@ -1,0 +1,83 @@
+{
+ "doctype": "DocType",
+ "name": "Payout Attempt",
+ "module": "Payouts",
+ "istable": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "summary_row",
+  "bank_reference",
+  "batch_reference",
+  "file_sequence_number",
+  "started_at",
+  "completed_at",
+  "status",
+  "failure_kind",
+  "is_retry"
+ ],
+ "fields": [
+  {
+   "fieldname": "summary_row",
+   "label": "Payment Row",
+   "fieldtype": "Data",
+   "read_only": 1,
+   "in_list_view": 0
+  },
+  {
+   "fieldname": "bank_reference",
+   "label": "Bank Reference",
+   "fieldtype": "Data",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "batch_reference",
+   "label": "Batch Reference",
+   "fieldtype": "Data",
+   "read_only": 1,
+   "in_list_view": 0
+  },
+  {
+   "fieldname": "file_sequence_number",
+   "label": "Bank File Sequence",
+   "fieldtype": "Data",
+   "read_only": 1
+  },
+  {
+   "fieldname": "started_at",
+   "label": "Started At",
+   "fieldtype": "Datetime",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "completed_at",
+   "label": "Completed At",
+   "fieldtype": "Datetime",
+   "read_only": 1,
+   "in_list_view": 0
+  },
+  {
+   "fieldname": "status",
+   "label": "Status",
+   "fieldtype": "Data",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "failure_kind",
+   "label": "Failure Kind",
+   "fieldtype": "Data",
+   "read_only": 1,
+   "in_list_view": 0
+  },
+  {
+   "fieldname": "is_retry",
+   "label": "Retry",
+   "fieldtype": "Check",
+   "read_only": 1,
+   "in_list_view": 0
+  }
+ ],
+ "permissions": []
+}

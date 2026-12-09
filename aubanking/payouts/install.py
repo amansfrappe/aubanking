@@ -3,7 +3,43 @@ from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
 from frappe.permissions import add_permission, update_permission_property
 
 CUSTOM_FIELDS = {
+	"Payment Order Summary": [
+		{
+			"fieldname": "aub_retry_pending",
+			"label": "Retry Pending",
+			"fieldtype": "Check",
+			"hidden": 1,
+			"read_only": 1,
+			"allow_on_submit": 1,
+			"no_copy": 1,
+		},
+	],
 	"Payment Order": [
+		{
+			"fieldname": "aub_attempts",
+			"label": "Payout Attempts",
+			"fieldtype": "Table",
+			"options": "Payout Attempt",
+			"read_only": 1,
+			"allow_on_submit": 1,
+			"no_copy": 1,
+		},
+		{
+			"fieldname": "aub_next_open_at",
+			"label": "Next Payment Window",
+			"fieldtype": "Datetime",
+			"read_only": 1,
+			"allow_on_submit": 1,
+			"no_copy": 1,
+		},
+		{
+			"fieldname": "aub_next_retry_at",
+			"label": "Next Retry",
+			"fieldtype": "Datetime",
+			"read_only": 1,
+			"allow_on_submit": 1,
+			"no_copy": 1,
+		},
 		{"fieldname": "aub_payout_source", "label": "Payout Source", "fieldtype": "Data", "read_only": 1},
 		{
 			"fieldname": "aub_source_doctype",

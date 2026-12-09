@@ -2,9 +2,11 @@
 
 import frappe
 from frappe import _
+from frappe.utils import now_datetime
 from india_banking.india_banking.doctype.india_banking_connector import india_banking_connector as fork
 
 from aubanking.au_banking_setup.settings import get
+from aubanking.payouts import attempts
 from aubanking.payouts.payment_order import check_company, check_release, emit_status_changes, require_role
 
 
@@ -72,6 +74,11 @@ def retry_payout(payment_order: str, rows: list[str] | None = None, reason: str 
 			frappe.throw(
 				_("The fork cancelled this row's Payment Entry. Restore its accounting before retrying.")
 			)
+		decision = attempts.decision(order, row)
+		if not decision.allowed:
+			frappe.throw(_("The retry attempt limit has been reached."))
+		if decision.next_retry_at > now_datetime():
+			frappe.throw(_("The configured retry delay has not elapsed."))
 	old = {row.name: row.payment_status for row in order.summary}
 	for name in selected:
 		by_name[name].db_set(
@@ -81,6 +88,7 @@ def retry_payout(payment_order: str, rows: list[str] | None = None, reason: str 
 				"payment_date": None,
 				"reference_number": None,
 				"message": None,
+				"aub_retry_pending": 1,
 			},
 			update_modified=False,
 		)

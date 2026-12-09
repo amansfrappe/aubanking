@@ -12,7 +12,7 @@ from aubanking.payouts import accounts, creation, payment_order, service
 
 class TestPayouts(IntegrationTestCase):
 	def setUp(self):
-		super().setUp()
+		IntegrationTestCase.setUp(self)
 		self.addCleanup(frappe.db.rollback)
 		self.addCleanup(frappe.set_user, frappe.session.user)
 		self.suffix = frappe.generate_hash(length=8)
@@ -108,13 +108,17 @@ class TestPayouts(IntegrationTestCase):
 		).insert()
 		return email
 
+	def current_reference(self):
+		attempts = frappe.get_doc("Payment Order", self.order.name).get("aub_attempts")
+		return attempts[-1].bank_reference if attempts else self.row_name
+
 	def response(self, status="Accepted", action="ACCEPTED"):
 		response = Mock(ok=True)
-		response.json.return_value = {
+		response.json.side_effect = lambda: {
 			"message": {
 				"payment_status": action,
 				"summary_details": {
-					self.row_name: {
+					self.current_reference(): {
 						"payment_status": status,
 						"status": status,
 						"utr_number": "UTR-example",
@@ -152,7 +156,10 @@ class TestPayouts(IntegrationTestCase):
 		):
 			result = api.release_payout(self.order.name, transfer_mode="Single")
 			self.assertEqual(result["banking_status"], "Released")
-			self.assertEqual(json.loads(post.call_args.kwargs["data"])["name"], self.row_name)
+			self.assertEqual(
+				json.loads(post.call_args.kwargs["data"])["name"],
+				frappe.get_doc("Payment Order", self.order.name).aub_attempts[-1].bank_reference,
+			)
 			hook.assert_called_once_with(self.order.name, self.row_name, "Pending", "Initiated")
 			post.return_value = self.response("Processed", "PROCESSED")
 			api.refresh_payout_status(self.order.name)
