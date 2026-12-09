@@ -4,6 +4,7 @@ from types import MappingProxyType
 
 import frappe
 from frappe import get_installed_apps
+from frappe.utils import cint
 
 COMPANY_SETTINGS = "Banking Company Settings"
 SINGLE_SETTINGS = "Banking Settings"
@@ -22,6 +23,8 @@ def get(company: str | None, fieldname: str, default=None):
 			value = tuple(MappingProxyType(row.as_dict()) for row in value)
 	if fieldname in BOOLEAN_FIELDS and value is not None:
 		return value in ("Yes", "1", 1, True)
+	if fieldname in ("default_max_retry_attempts", "default_retry_delay_minutes") and value not in (None, ""):
+		return cint(value)
 	if value in (None, ""):
 		if fieldname == "banking_timezone":
 			return frappe.db.get_single_value("System Settings", "time_zone") or default

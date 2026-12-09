@@ -39,12 +39,12 @@ class TestBankingSettings(IntegrationTestCase):
 		return frappe.get_doc({"doctype": "Banking Company Settings", "company": company.name, **values}).insert()
 
 	def assert_resolution(self):
-		group = self.override(self.group, default_max_retry_attempts=7, enabled="Yes")
-		school = self.override(self.school, default_max_retry_attempts=5)
-		branch = self.override(self.branch, default_max_retry_attempts=2, enabled="No")
+		group = self.override(self.group, default_max_retry_attempts="7", enabled="Yes")
+		school = self.override(self.school, default_max_retry_attempts="5")
+		branch = self.override(self.branch, default_max_retry_attempts="2", enabled="No")
 		for doc, expected in ((branch, 2), (school, 5), (group, 7)):
 			self.assertEqual(settings.get(self.branch.name, "default_max_retry_attempts"), expected)
-			doc.default_max_retry_attempts = 0
+			doc.default_max_retry_attempts = ""
 			doc.save()
 		self.assertEqual(settings.get(self.branch.name, "default_max_retry_attempts"), 3)
 		self.assertIs(settings.get(self.branch.name, "enabled"), False)
@@ -92,3 +92,28 @@ class TestBankingSettings(IntegrationTestCase):
 			for field in fields:
 				self.assertEqual(frappe.db.count("Custom Field", {"dt": doctype, "fieldname": field["fieldname"]}), 1)
 		self.assertEqual(frappe.get_single("Banking Settings").default_max_retry_attempts, 8)
+
+	def test_blank_retry_overrides_inherit_and_zero_is_explicit(self):
+		self.single.default_retry_delay_minutes = 30
+		self.single.save()
+		branch = self.override(self.branch)
+		for optional in (False, True):
+			with nullcontext() if optional else patch.object(settings, "get_installed_apps", return_value=[]):
+				self.assertEqual(settings.get(self.branch.name, "default_max_retry_attempts"), 3)
+				self.assertEqual(settings.get(self.branch.name, "default_retry_delay_minutes"), 30)
+		branch.default_max_retry_attempts = "0"
+		branch.default_retry_delay_minutes = "0"
+		branch.save()
+		for optional in (False, True):
+			with nullcontext() if optional else patch.object(settings, "get_installed_apps", return_value=[]):
+				self.assertEqual(settings.get(self.branch.name, "default_max_retry_attempts"), 0)
+				self.assertEqual(settings.get(self.branch.name, "default_retry_delay_minutes"), 0)
+
+	def test_retry_overrides_reject_invalid_counts(self):
+		for field in ("default_max_retry_attempts", "default_retry_delay_minutes"):
+			for value in ("abc", "-1", "1.5"):
+				with self.subTest(field=field, value=value), self.assertRaises(frappe.ValidationError):
+					self.override(self.branch, **{field: value})
+		branch = self.override(self.branch, default_max_retry_attempts=" 007 ", default_retry_delay_minutes=" 3000 ")
+		self.assertEqual(branch.default_max_retry_attempts, "7")
+		self.assertEqual(settings.get(self.branch.name, "default_retry_delay_minutes"), 3000)

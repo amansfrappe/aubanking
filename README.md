@@ -14,8 +14,11 @@ bench --site your-site install-app aubanking
 
 Banking Settings provides global defaults. Banking Company Settings overrides them
 per Company, inheriting through its parents. Blank overrides inherit; Yes and No
-explicitly enable or disable boolean settings. Numeric zero inherits at Company
-level. Rule tables replace the inherited table as a whole when nonempty.
+explicitly enable or disable boolean settings. Retry overrides are optional
+non-negative whole numbers: blank inherits, while "0" explicitly disables
+attempts or delay. Values are normalized to numeric strings and the settings
+helper returns integers to callers.
+Rule tables replace the inherited table as a whole when nonempty.
 
 Use `aubanking.au_banking_setup.settings.get(company, fieldname, default=None)`
 for resolved settings and `aubanking.api.is_enabled(company)` before consuming
