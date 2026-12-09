@@ -4,13 +4,14 @@ from unittest.mock import Mock, patch
 
 import frappe
 from cryptography.hazmat.primitives import padding, serialization
-from cryptography.hazmat.primitives.asymmetric import padding as rsa_padding, rsa
+from cryptography.hazmat.primitives.asymmetric import padding as rsa_padding
+from cryptography.hazmat.primitives.asymmetric import rsa
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 from frappe.tests import IntegrationTestCase
-from india_banking_connector.connectors.doctype.icici_connector.icici_connector import ICICIConnector
 from india_banking_connector.connectors.doctype.hdfc_connector.hdfc_connector import HDFCConnector
+from india_banking_connector.connectors.doctype.icici_connector.icici_connector import ICICIConnector
 
-from aubanking.connector_extensions.icici_connector import ICICIConnectorMixin, HYBRID_CBC
+from aubanking.connector_extensions.icici_connector import HYBRID_CBC, ICICIConnectorMixin
 
 MODULE = "aubanking.connector_extensions.icici_connector"
 
