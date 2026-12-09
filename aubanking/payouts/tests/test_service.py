@@ -6,7 +6,7 @@ from frappe.tests import IntegrationTestCase
 
 from aubanking import api
 from aubanking.api import payouts
-from aubanking.connector_extensions.tests.test_execution import UPSTREAM, Connector
+from aubanking.connector_extensions.tests.test_india_banking_connector import UPSTREAM, Connector
 from aubanking.payouts import accounts, creation, payment_order, service
 
 
