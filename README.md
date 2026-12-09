@@ -22,8 +22,10 @@ Optional consumers are [auhrms](https://github.com/amansfrappe/auhrms)
 (spec: `docs/school/apps/auhrms.md`) for salary, reimbursement and final-settlement
 payouts, and aufees (spec: `docs/school/apps/aufees.md`) for refunds and grants. They use
 `aubanking.api.create_payment_order` and `aubanking_payout_status_changed`;
-aufees also consumes account verification. The statement-created hook and
-payout-source registry remain later milestones, not available integrations.
+aufees also consumes account verification and
+`aubanking_bank_transaction_created(doc)` for settlement matching. Producers
+register source handlers through `aubanking_payout_sources`; neither optional
+consumer is imported by this app.
 
 ## Installation
 
@@ -85,7 +87,23 @@ verification by an approver. Verification is cleared when account details change
 Subscribe to `aubanking_payout_status_changed(payment_order, row_id, old, new)`
 for the fork's row statuses; Processed means paid.
 
-Payout Source is stored as a code until the M5 registry provides its Link target.
+Payout Source is a global master linked by its exact code. Installed apps register
+`aubanking_payout_sources = {"Salary": "my_app.payouts.SalarySource"}` in hooks.
+Migration syncs those codes; Vendor is built in with no handler. Handler classes
+may implement `on_status(payment_order, row_id, old, new)` and
+`on_order_closed(payment_order)`. Closure fires when a transition leaves every
+row Processed/Failed/Rejected; a later retry can close the order again.
+Removing an app never deletes historical source records; executable handlers are
+resolved only from installed hooks, never editable database paths. The pre-sync
+patch creates missing masters for existing codes before changing Data to Link,
+preserving Payment Order values and names.
+
+Statement creation emits `aubanking_bank_transaction_created(doc)` only for enabled
+India Companies. Withdrawals are matched by exact UTR, Company and bank account
+to one submitted Payment Order Summary and its submitted outgoing Payment Entry.
+ERPNext owns allocation/clearance; existing manual allocations are untouched.
+Ambiguous matches are logged and left for Bank Reconciliation, never guessed.
+
 Payout Attempts record each row's bank reference and outcome. Release outside a
 configured window becomes Queued; the five-minute scheduler dispatches it using
 the original approver's current permissions. Retry jobs obey Company policy and
