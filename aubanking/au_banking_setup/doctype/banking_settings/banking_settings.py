@@ -1,5 +1,7 @@
 from frappe.model.document import Document
 
+from aubanking.au_banking_setup.validation import validate_settings
+
 
 class BankingSettings(Document):
 	"""Global banking defaults."""
@@ -12,3 +14,6 @@ class BankingSettings(Document):
 		"default_max_retry_attempts",
 		"default_retry_delay_minutes",
 	)
+
+	def validate(self):
+		validate_settings(self)

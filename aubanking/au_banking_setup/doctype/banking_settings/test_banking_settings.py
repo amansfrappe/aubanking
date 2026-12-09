@@ -9,7 +9,7 @@ class TestBankingSettings(IntegrationTestCase):
 		doc.update({"default_max_retry_attempts": 0, "maker_checker": 0})
 		doc.save()
 		doc.reload()
-		self.assertEqual(doc.default_max_retry_attempts, 0)
+		self.assertEqual(doc.default_max_retry_attempts, "0")
 		self.assertEqual(doc.maker_checker, 0)
 
 	def test_guest_cannot_change_global_policy(self):

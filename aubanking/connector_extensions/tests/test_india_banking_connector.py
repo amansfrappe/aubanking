@@ -8,7 +8,8 @@ from india_banking.india_banking.doctype.india_banking_connector.india_banking_c
 	IndiaBankingConnector,
 )
 
-from aubanking.connector_extensions.india_banking_connector import AUIndiaBankingConnector, blocked_rule
+from aubanking.connector_extensions.india_banking_connector import AUIndiaBankingConnector
+from aubanking.payouts.window import check_payment_window
 
 MODULE = "aubanking.connector_extensions.india_banking_connector"
 UPSTREAM = "india_banking.india_banking.doctype.india_banking_connector.india_banking_connector"
@@ -67,22 +68,25 @@ class TestExecution(IntegrationTestCase):
 		reload_row = patch.object(self.row, "reload")
 		reload_row.start()
 		self.addCleanup(reload_row.stop)
+		begin = patch(f"{MODULE}.attempts.begin")
+		begin.start()
+		self.addCleanup(begin.stop)
 
 	def test_window_blocks_before_http(self):
 		with (
-			patch(f"{MODULE}.blocked_rule", return_value={"name": "window"}),
+			patch(f"{MODULE}.queue_if_closed", return_value={"blocked_by_window": True, "queued": True}),
 			patch(f"{UPSTREAM}.request.post") as post,
 		):
 			result = self.connector.make_post_request(self.order, action="initiate_payment")
 		self.assertTrue(result["blocked_by_window"])
 		post.assert_not_called()
-		self.assertEqual(self.order.db_set.call_args.args[0]["aub_banking_status"], "Blocked by Window")
+		self.assertTrue(result["queued"])
 
 	def test_runtime_bulk_and_single_payloads(self):
 		for mode in ("Bulk", "Single"):
 			with (
 				self.subTest(mode=mode),
-				patch(f"{MODULE}.blocked_rule", return_value=None),
+				patch(f"{MODULE}.queue_if_closed", return_value=None),
 				patch("frappe.db.get_value", return_value=1),
 				patch(f"{UPSTREAM}.get_bank_address_details", return_value={}),
 				patch(f"{UPSTREAM}.create_api_log"),
@@ -100,7 +104,7 @@ class TestExecution(IntegrationTestCase):
 		response = Mock(ok=True)
 		response.json.return_value = {"message": {"otp_required": True}}
 		with (
-			patch(f"{MODULE}.blocked_rule", return_value=None),
+			patch(f"{MODULE}.queue_if_closed", return_value=None),
 			patch("frappe.db.get_value", return_value=1),
 			patch(f"{UPSTREAM}.create_api_log"),
 			patch(f"{UPSTREAM}.request.post", return_value=response),
@@ -132,23 +136,30 @@ class TestExecution(IntegrationTestCase):
 		}
 		settings = {"validate_cutoff": True, "cutoff_rules": [rule], "banking_timezone": "Asia/Kolkata"}
 		with patch(
-			f"{MODULE}.get", side_effect=lambda company, field, default=None: settings.get(field, default)
+			"aubanking.payouts.window.get",
+			side_effect=lambda company, field, default=None: settings.get(field, default),
 		):
-			self.assertEqual(
-				blocked_rule("company", "Example Bank", "NEFT", datetime(2026, 1, 1, 0, tzinfo=UTC)), rule
+			self.assertFalse(
+				check_payment_window(
+					"company", "Example Bank", "NEFT", datetime(2026, 1, 1, 0, tzinfo=UTC)
+				).allowed
 			)
-			self.assertIsNone(
-				blocked_rule("company", "Example Bank", "NEFT", datetime(2026, 1, 1, 5, tzinfo=UTC))
+			self.assertTrue(
+				check_payment_window(
+					"company", "Example Bank", "NEFT", datetime(2026, 1, 1, 5, tzinfo=UTC)
+				).allowed
 			)
-			self.assertIsNone(
-				blocked_rule("company", "Example Bank", "RTGS", datetime(2026, 1, 1, 0, tzinfo=UTC))
+			self.assertTrue(
+				check_payment_window(
+					"company", "Example Bank", "RTGS", datetime(2026, 1, 1, 0, tzinfo=UTC)
+				).allowed
 			)
 
 	def test_background_single_never_sends_bulk_payload(self):
 		self.connector.bulk_transaction = 1
 		self.connector.action = "initiate_payment"
 		with (
-			patch(f"{MODULE}.blocked_rule", return_value=None),
+			patch(f"{MODULE}.queue_if_closed", return_value=None),
 			patch("frappe.db.get_value", return_value="Example Supplier"),
 			patch(f"{UPSTREAM}.get_bank_address_details", return_value={}),
 			patch(f"{UPSTREAM}.create_api_log"),
@@ -163,7 +174,7 @@ class TestExecution(IntegrationTestCase):
 		with (
 			patch(f"{MODULE}.is_enabled", return_value=False),
 			patch.object(IndiaBankingConnector, "make_post_request", return_value="unchanged") as upstream,
-			patch(f"{MODULE}.blocked_rule") as window,
+			patch(f"{MODULE}.queue_if_closed") as window,
 		):
 			self.assertEqual(
 				self.connector.make_post_request(self.order, action="initiate_payment"), "unchanged"
@@ -173,7 +184,7 @@ class TestExecution(IntegrationTestCase):
 
 	def test_transport_failure_restores_runtime_mode(self):
 		with (
-			patch(f"{MODULE}.blocked_rule", return_value=None),
+			patch(f"{MODULE}.queue_if_closed", return_value=None),
 			patch("frappe.db.get_value", return_value=1),
 			patch(f"{UPSTREAM}.request.post", side_effect=TimeoutError),
 		):
@@ -183,7 +194,7 @@ class TestExecution(IntegrationTestCase):
 
 	def test_unsupported_bulk_never_calls_bank(self):
 		with (
-			patch(f"{MODULE}.blocked_rule", return_value=None),
+			patch(f"{MODULE}.queue_if_closed", return_value=None),
 			patch("frappe.db.get_value", return_value=0),
 			patch(f"{UPSTREAM}.request.post") as post,
 		):
@@ -196,10 +207,15 @@ class TestExecution(IntegrationTestCase):
 		settings = {"validate_cutoff": True, "cutoff_rules": [rule], "banking_timezone": "UTC"}
 		with (
 			patch(
-				f"{MODULE}.get", side_effect=lambda company, field, default=None: settings.get(field, default)
+				"aubanking.payouts.window.get",
+				side_effect=lambda company, field, default=None: settings.get(field, default),
 			),
-			patch("frappe.db.exists", return_value=True),
+			patch("frappe.get_all", return_value=[frappe._dict(holiday_date=datetime(2026, 1, 1).date())]),
 		):
-			self.assertEqual(blocked_rule("company", "bank", "NEFT"), rule)
+			self.assertFalse(
+				check_payment_window("company", "bank", "NEFT", datetime(2026, 1, 1, tzinfo=UTC)).allowed
+			)
 			rule["allow_holiday_payment"] = 1
-			self.assertIsNone(blocked_rule("company", "bank", "NEFT"))
+			self.assertTrue(
+				check_payment_window("company", "bank", "NEFT", datetime(2026, 1, 1, tzinfo=UTC)).allowed
+			)

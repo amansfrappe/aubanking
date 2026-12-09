@@ -42,3 +42,12 @@ def permissions(payment_order):
 		"can_refresh": (approver or "Bank Payout Maker" in roles) and order.has_permission("write"),
 		"transfer_mode": order.aub_transfer_mode or get(order.company, "default_transfer_mode", "Single"),
 	}
+
+
+@frappe.whitelist()
+def check_window(company, bank, transfer_mode):
+	from aubanking.payouts.payment_order import check_company, require_role
+
+	check_company(company)
+	require_role("Bank Payout Maker", get(company, "release_role", "Bank Payout Approver"))
+	return api.check_payment_window(company, bank, transfer_mode)

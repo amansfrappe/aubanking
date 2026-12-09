@@ -69,3 +69,15 @@ def verify_account(bank_account: str) -> dict:
 	from aubanking.payouts.accounts import verify_account as verify
 
 	return verify(bank_account)
+
+
+def check_payment_window(company, bank, transfer_mode, at=None):
+	from aubanking.payouts.window import check_payment_window as check
+
+	return check(company, bank, transfer_mode, at)
+
+
+def is_retry_allowed(payment_order, failure=None):
+	from aubanking.payouts.attempts import is_retry_allowed as check
+
+	return check(payment_order, failure)
