@@ -1,33 +1,38 @@
-### AU Banking
+# Banking
 
-Bank API integrations for ERPNext (ICICI statement sync)
+Banking enhancements for Frappe and ERPNext v16. Requires `erpnext`, `india_banking`
+and `india_banking_connector`; `aufrappe` is optional.
 
-### Installation
+## Installation
 
-You can install this app using the [bench](https://github.com/frappe/bench) CLI:
-
-```bash
-cd $PATH_TO_YOUR_BENCH
-bench get-app $URL_OF_THIS_REPO --branch mit
-bench install-app aubanking
+```sh
+bench get-app https://github.com/amansfrappe/aubanking --branch version-16
+bench --site your-site install-app aubanking
 ```
 
-### Contributing
+## Configuration
 
-This app uses `pre-commit` for code formatting and linting. Please [install pre-commit](https://pre-commit.com/#installation) and enable it for this repository:
+Banking Settings provides global defaults. Banking Company Settings overrides them
+per Company, inheriting through its parents. Blank overrides inherit; Yes and No
+explicitly enable or disable boolean settings. Numeric zero inherits at Company
+level. Rule tables replace the inherited table as a whole when nonempty.
 
-```bash
-cd apps/aubanking
-pre-commit install
+Use `aubanking.au_banking_setup.settings.get(company, fieldname, default=None)`
+for resolved settings and `aubanking.api.is_enabled(company)` before consuming
+banking features. The latter requires both country India and enabled settings.
+Timezone and holiday-list blanks use System Settings and Company respectively.
+These are internal Python APIs, not public HTTP endpoints.
+
+The existing ICICI encryption/token extensions and public-file PKI validation
+remain available. Their `btb_` fields are retained to preserve connector behavior.
+Bank connectors and bank transport remain owned by the required apps.
+
+## Tests
+
+```sh
+bench --site your-site run-tests --app aubanking
 ```
 
-Pre-commit is configured to use the following tools for checking and formatting your code:
+## License
 
-- ruff
-- eslint
-- prettier
-- pyupgrade
-
-### License
-
-mit
+MIT. No dependency source is copied into this app.

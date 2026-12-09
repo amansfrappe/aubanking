@@ -1,0 +1,33 @@
+{
+ "doctype": "Workspace",
+ "name": "Bank Payouts",
+ "label": "Bank Payouts",
+ "title": "Bank Payouts",
+ "module": "Payouts",
+ "app": "aubanking",
+ "public": 1,
+ "standard": 1,
+ "type": "Workspace",
+ "content": "[{\"id\": \"sc0\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Payment Order\", \"col\": 4}}]",
+ "shortcuts": [
+  {
+   "label": "Payment Order",
+   "link_to": "Payment Order",
+   "type": "DocType",
+   "doc_view": "List"
+  }
+ ],
+ "links": [],
+ "roles": [
+  {
+   "role": "Banking Administrator"
+  },
+  {
+   "role": "System Manager"
+  }
+ ],
+ "charts": [],
+ "number_cards": [],
+ "quick_lists": [],
+ "custom_blocks": []
+}

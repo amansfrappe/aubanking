@@ -1,0 +1,64 @@
+{
+ "doctype": "DocType",
+ "name": "Bank Cut-off Rule",
+ "module": "AU Banking Setup",
+ "engine": "InnoDB",
+ "istable": 1,
+ "editable_grid": 1,
+ "fields": [
+  {
+   "fieldname": "bank",
+   "fieldtype": "Link",
+   "label": "Bank",
+   "options": "Bank",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "transfer_mode",
+   "fieldtype": "Link",
+   "label": "Transfer Mode",
+   "options": "Mode of Transfer",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "start_time",
+   "fieldtype": "Time",
+   "label": "Start Time",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "cutoff_time",
+   "fieldtype": "Time",
+   "label": "Cutoff Time",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "label": "Enabled",
+   "default": "1"
+  },
+  {
+   "fieldname": "holiday_list",
+   "fieldtype": "Link",
+   "label": "Holiday List",
+   "options": "Holiday List"
+  },
+  {
+   "fieldname": "allow_holiday_payment",
+   "fieldtype": "Check",
+   "label": "Allow Holiday Payment",
+   "default": "0"
+  }
+ ],
+ "field_order": [
+  "bank",
+  "transfer_mode",
+  "start_time",
+  "cutoff_time",
+  "enabled",
+  "holiday_list",
+  "allow_holiday_payment"
+ ],
+ "permissions": []
+}

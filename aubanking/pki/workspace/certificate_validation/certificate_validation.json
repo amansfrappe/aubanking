@@ -1,0 +1,33 @@
+{
+ "doctype": "Workspace",
+ "name": "Certificate Validation",
+ "label": "Certificate Validation",
+ "title": "Certificate Validation",
+ "module": "PKI",
+ "app": "aubanking",
+ "public": 1,
+ "standard": 1,
+ "type": "Workspace",
+ "content": "[{\"id\": \"sc0\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"File\", \"col\": 4}}]",
+ "shortcuts": [
+  {
+   "label": "File",
+   "link_to": "File",
+   "type": "DocType",
+   "doc_view": "List"
+  }
+ ],
+ "links": [],
+ "roles": [
+  {
+   "role": "Banking Administrator"
+  },
+  {
+   "role": "System Manager"
+  }
+ ],
+ "charts": [],
+ "number_cards": [],
+ "quick_lists": [],
+ "custom_blocks": []
+}

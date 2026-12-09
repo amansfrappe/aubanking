@@ -1,0 +1,39 @@
+{
+ "doctype": "Workspace",
+ "name": "Bank Statements",
+ "label": "Bank Statements",
+ "title": "Bank Statements",
+ "module": "Statements",
+ "app": "aubanking",
+ "public": 1,
+ "standard": 1,
+ "type": "Workspace",
+ "content": "[{\"id\": \"sc0\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Bank Transaction\", \"col\": 4}}, {\"id\": \"sc1\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Bank Reconciliation Tool\", \"col\": 4}}]",
+ "shortcuts": [
+  {
+   "label": "Bank Transaction",
+   "link_to": "Bank Transaction",
+   "type": "DocType",
+   "doc_view": "List"
+  },
+  {
+   "label": "Bank Reconciliation Tool",
+   "link_to": "Bank Reconciliation Tool",
+   "type": "DocType",
+   "doc_view": "List"
+  }
+ ],
+ "links": [],
+ "roles": [
+  {
+   "role": "Banking Administrator"
+  },
+  {
+   "role": "System Manager"
+  }
+ ],
+ "charts": [],
+ "number_cards": [],
+ "quick_lists": [],
+ "custom_blocks": []
+}

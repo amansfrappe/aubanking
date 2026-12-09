@@ -1,4 +1,4 @@
-"""Serve CA domain-validation files from /.well-known/pki-validation/ (VE-108).
+"""Serve CA domain-validation files from /.well-known/pki-validation/.
 
 ICICI needs a CA-signed 4096-bit certificate for the site domain. CAs such as
 ZeroSSL / Sectigo verify the domain by fetching an auth file from this path, but

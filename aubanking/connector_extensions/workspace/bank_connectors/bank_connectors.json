@@ -1,0 +1,39 @@
+{
+ "doctype": "Workspace",
+ "name": "Bank Connectors",
+ "label": "Bank Connectors",
+ "title": "Bank Connectors",
+ "module": "Connector Extensions",
+ "app": "aubanking",
+ "public": 1,
+ "standard": 1,
+ "type": "Workspace",
+ "content": "[{\"id\": \"sc0\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"ICICI Connector\", \"col\": 4}}, {\"id\": \"sc1\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"India Banking Connector\", \"col\": 4}}]",
+ "shortcuts": [
+  {
+   "label": "ICICI Connector",
+   "link_to": "ICICI Connector",
+   "type": "DocType",
+   "doc_view": "List"
+  },
+  {
+   "label": "India Banking Connector",
+   "link_to": "India Banking Connector",
+   "type": "DocType",
+   "doc_view": "List"
+  }
+ ],
+ "links": [],
+ "roles": [
+  {
+   "role": "Banking Administrator"
+  },
+  {
+   "role": "System Manager"
+  }
+ ],
+ "charts": [],
+ "number_cards": [],
+ "quick_lists": [],
+ "custom_blocks": []
+}
