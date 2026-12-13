@@ -50,7 +50,7 @@ and two existing banking dependencies. It does not replace either dependency.
 [INFERENCE] Moving release into a producer would duplicate policy for the others
 or force payroll and vendor-only sites to install student billing. Moving it
 into the platform would make bank dependencies mandatory below unrelated apps.
-The separate version-16 branch allows bank validation and connector upgrades to
+Aubanking's own main branch allows bank validation and connector upgrades to
 be scheduled apart from fee rule changes. Install only with compatible banking
 apps. Before removal, review dependants, outstanding orders, queued work, source
 links and audit retention. Independent packaging does not make uninstall safe
@@ -278,8 +278,9 @@ Paths relative to aubanking/ unless stated otherwise:
 
 HOW TO BUILD, TEST, LINT, MIGRATE
 Use Python 3.14+ and a Frappe/ERPNext v16 development bench. See README.md for
-version-16 fetch commands. Install erpnext, india_banking, india_banking_connector
-then aubanking. From the bench with prerequisites installed:
+fetch commands (main for aubanking, version-16 for both banking dependencies).
+Install erpnext, india_banking, india_banking_connector then aubanking.
+From the bench with prerequisites installed:
   bench --site your-site install-app aubanking
   bench --site your-site migrate
   bench build --app aubanking
@@ -292,7 +293,7 @@ The latter checks test-file coverage, not runtime behaviour. Use a disposable
 site with tests enabled. Do not send bank calls from test fixtures.
 
 CURRENT STATUS
-Inventory 2026-12-13, version-16 at a7b29b1: 5 modules, 6 DocType JSON files,
+Inventory 2026-12-13, main at a7b29b1: 5 modules, 6 DocType JSON files,
 6 workspaces, 3 reports, 3 number cards, 1 listed patch, 34 test_*.py files,
 11 @frappe.whitelist declarations including a document method. These are source
 counts, not executed test or transaction counts. M1–M6 ship setup, extensions,
