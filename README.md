@@ -1,52 +1,88 @@
-# Banking
+# AU Banking (`aubanking`)
 
-Banking enhancements for Frappe and ERPNext v16: Company-scoped settings,
-maker-checker payout release, connector extensions and bank outcome hooks.
+For ERPNext v16 finance teams that need controlled bank payouts, this app adds a second-person release check, payment windows, retry history and statement matching to existing Payment Orders. It can be installed without any education or HR app. The banking dependencies still import statements and communicate with banks; this app governs when to send money and what to do with the result. See [CONTEXT.txt](CONTEXT.txt) for contracts, code paths and known integration limits.
 
-## Dependencies and consumers
+## What it offers today
 
-Required apps, installed in this order:
+| Module | What it does | Key DocTypes / APIs | Status |
+| --- | --- | --- | --- |
+| [AU Banking Setup](aubanking/au_banking_setup/README.md) | Company defaults, India gate, roles and policy tables | Banking Settings, Banking Company Settings, `aubanking.api.is_enabled` | Shipped M1 |
+| [PKI](aubanking/pki/README.md) | Serves public text files for domain validation independently of Company | File, `serve_auth_file` | Shipped M1 |
+| [Connector Extensions](aubanking/connector_extensions/README.md) | Checks initiation windows, chooses Single/Bulk, handles OTP challenges, extends ICICI registration and validates ICICI/HDFC duplicates | India Banking Connector, ICICI Connector | Shipped M2; offline tests, not live certification |
+| [Payouts](aubanking/payouts/README.md) | Builds orders, separates maker and releaser, queues closed windows, retries confirmed failures and notifies producers | Payment Order, Payout Attempt, Payout Source, `aubanking.api.create_payment_order` | Shipped M3–M5 |
+| [Statements](aubanking/statements/README.md) | Matches exact withdrawal references after import and publishes new transactions | Bank Transaction, `aubanking_bank_transaction_created` | Shipped M5 |
+| Payout reporting | Six Desk workspaces, three scoped reports and three cards | AU Banking, Payout Register, Failed & Pending Payouts, Payout Attempts | Shipped M6 |
 
-1. `frappe`: document framework, permissions and background jobs.
-2. `erpnext`: Companies, Bank Accounts, Payment Entries and Payment Orders.
-3. `india_banking`: ERP-side payment summaries, initiation and status polling.
-4. `india_banking_connector`: bank API transport, credentials and encryption.
-5. `aubanking`: the enhancement layer; bank transport is never duplicated.
+## Architecture
 
-Use the `version-16` branches of `UnityAppSuite/india-banking` and
-`UnityAppSuite/india-banking-connector` for the two banking dependencies.
-Optional `aufrappe` supplies `aufrappe.config.get` for inherited settings;
-without it the local resolver follows the same Company-parent order.
+```mermaid
+flowchart LR
+    Producers[auhrms or aufees] -->|order request| P[Payouts]
+    Setup[AU Banking Setup] --> P
+    Setup --> X[Connector Extensions]
+    P -->|release and status| I[india_banking]
+    X -.->|extends| I
+    I --> C[india_banking_connector]
+    X -.->|extends| C
+    I -->|statement import| BT[ERPNext Bank Transaction]
+    BT --> S[Statements]
+    S -->|exact withdrawal match| PE[ERPNext Payment Entry]
+    P -.->|row status| Producers
+    PKI[PKI] --> File[Frappe public File]
+```
 
-Optional consumers are [auhrms](https://github.com/amansfrappe/auhrms)
-(spec: `docs/school/apps/auhrms.md`) for salary, reimbursement and final-settlement
-payouts, and aufees (spec: `docs/school/apps/aufees.md`) for refunds and grants. They use
-`aubanking.api.create_payment_order` and `aubanking_payout_status_changed`;
-aufees also consumes account verification and
-`aubanking_bank_transaction_created(doc)` for settlement matching. Producers
-register source handlers through `aubanking_payout_sources`; neither optional
-consumer is imported by this app.
+**How it fits:** a producer owns the reason for paying. Banking owns maker-checker, attempt identity and release policy. ERPNext owns vouchers and allocation. This keeps payroll and student data out of bank connectors, and keeps checkout, card gateways, charge creation and wallet balances out of banking. Submission alone is not payment; a summary row becomes paid on `Processed`.
 
-## Installation
+## Relationship to other repos
+
+| Repo | Direction | Via | Why |
+| --- | --- | --- | --- |
+| `frappe` / `erpnext` | Needs | Framework plus required `erpnext`; Company, Bank Account, Payment Order, Payment Entry, Journal Entry, Bank Transaction | Permissions, documents, accounting and reconciliation |
+| `india_banking` | Needs | `required_apps`, `get_party_summary`, `make_payment`, `get_payment_status` | ERP-side mapping, initiation, polling and statement flow |
+| `india_banking_connector` | Needs | `required_apps`, Connector Settings, ICICI/HDFC Connector | Bank transport, credentials, encryption and bank-specific operations |
+| `aufrappe` | Optional | `aufrappe_settings_doctypes`, `aufrappe.config.get` | Shared resolver if installed; local parent traversal otherwise |
+| `aufees` | Needed by | Declares `aubanking`; uses `aubanking.api.verify_account`, `create_payment_order` and `aubanking_payout_status_changed` | Refunds and grants, subject to the source-code gap below; not statement settlement matching |
+| `auhrms` | Optional consumer | `auhrms.hr_core.banking`, `aubanking_payout_sources` | Salary and Reimbursement source handlers receive row outcomes; manual path without banking |
+
+## Settings & configuration model
+
+Set up Company country, bank accounts, India Banking Connector and Connector Settings first. Keep credentials in the dependencies. **Banking Company Settings** overrides **Banking Settings** by Company, following `parent_company` (Branch → School → Group → Single in an institution tree). Enable payouts only for India leaf Companies. Use Banking Administrator for setup, Bank Payout Maker for preparation and Bank Payout Approver or the configured release role for release. Company and document permissions still apply.
+
+## Install, develop and test
+
+Use a Frappe v16 bench with Python 3.14+, ERPNext already fetched and compatible v16 banking apps. These are upstream sources for the banking prerequisites; skip fetching apps already on the bench. Replace `your-site` with an isolated development site for tests.
 
 ```sh
-bench get-app https://github.com/UnityAppSuite/india-banking --branch version-16
-bench get-app https://github.com/UnityAppSuite/india-banking-connector --branch version-16
+bench get-app https://github.com/aerele/india-banking --branch version-16
+bench get-app https://github.com/aerele/india-banking-connector --branch version-16
 bench get-app https://github.com/amansfrappe/aubanking --branch version-16
 bench --site your-site install-app erpnext
 bench --site your-site install-app india_banking
 bench --site your-site install-app india_banking_connector
 bench --site your-site install-app aubanking
 bench --site your-site migrate
+bench build --app aubanking
+bench --site your-site run-tests --app aubanking
 ```
 
-## Configuration
+From the app root (with pre-commit, or use `uvx pre-commit run --all-files`):
 
-Configure Company country and bank accounts first, then the dependencies' India
-Banking Connector and Connector Settings (credentials stay there). Set Banking
-Settings global defaults, then Banking Company Settings for each participating
-Company; enable banking only for India leaf Companies. Configure transfer mode,
-release role and maker-checker before assigning makers and approvers.
+```sh
+pre-commit run --all-files
+python scripts/check_tests.py aubanking
+```
+
+Tests live under `aubanking/`, including `payouts/tests/`, `connector_extensions/tests/`, `statements/tests/` and next to DocTypes and APIs. Keep the scheduler and long-queue worker running for timed releases. Bank tests use stub HTTP, not live accounts.
+
+## Roadmap: Not built yet
+
+- **M0:** managed dependency branches and a clean-site installation CI job are outside this repository's shipped checks. Its workflow runs lint and test-file checks, not a bank integration environment. Confirm the deployed dependency pair and complete bank UAT separately.
+- **M3/M5:** the current fee producer passes document-specific purpose labels, not registered source codes. The Link requires an existing Payout Source. [INFERENCE] A missing matching code can block order creation. No automatic fee settlement subscriber is registered for the statement hook in the reviewed fee release.
+- **M2/M3:** no universal name inquiry or HDFC bulk support is supplied here. Registration inquiry is an ICICI document method, not a standalone accounts RPC. Do not infer bank certification from offline coverage.
+
+## Operational reference
+
+### Configuration and release
 
 Banking Settings provides global defaults. Banking Company Settings overrides them
 per Company, inheriting through its parents. Blank overrides inherit; Yes and No
@@ -88,7 +124,7 @@ Subscribe to `aubanking_payout_status_changed(payment_order, row_id, old, new)`
 for the fork's row statuses; Processed means paid.
 
 Payout Source is a global master linked by its exact code. Installed apps register
-`aubanking_payout_sources = {"Salary": "my_app.payouts.SalarySource"}` in hooks.
+`aubanking_payout_sources` (a mapping from source code to handler class path) in hooks.
 Migration syncs those codes; Vendor is built in with no handler. Handler classes
 may implement `on_status(payment_order, row_id, old, new)` and
 `on_order_closed(payment_order)`. Closure fires when a transition leaves every
@@ -122,14 +158,14 @@ failure-category flags, but not limits, delays or unresolved-outcome protection.
 Every attempt uses new row and batch references in the dependency payload; local
 Payment Order and summary names stay stable. Replies are mapped back only when
 their reference belongs to the current attempt, ignoring old duplicate replies.
-No bank transport or GPL dependency code is copied. Unlike the port source,
+No bank transport or GPL dependency code is copied. Unlike the legacy source apps,
 invalid windows fail validation instead of silently allowing payments; holiday
 search uses the configured calendar without its arbitrary 14-day limit.
 The current dependency mapper ignores explicit beneficiary accounts: this app
 constructs Payment Entry references and reuses the fork's summary builder instead;
 the Journal Entry mapper is reused directly. No dependency code is copied.
 
-## Reporting workspace
+### Reporting workspace
 
 Open **AU Banking** in Desk for Payment Order, Company Settings, connector,
 Bank Transaction and Bank Reconciliation shortcuts, plus these reports:
@@ -147,14 +183,6 @@ Companies are refused. Amounts carry each Company's currency. The paid-this-mont
 card requires one Company (or the user's default) to avoid summing currencies;
 without either it displays N/A. The other cards count submitted orders pending
 release and rows failed today, scoped to readable Companies.
-
-## Local lint and tests
-
-```sh
-uvx pre-commit run --all-files
-python scripts/check_tests.py aubanking
-bench --site your-site run-tests --app aubanking
-```
 
 ## License
 
