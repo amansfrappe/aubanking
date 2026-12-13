@@ -55,7 +55,7 @@ Use a Frappe v16 bench with Python 3.14+, ERPNext already fetched and compatible
 ```sh
 bench get-app https://github.com/aerele/india-banking --branch version-16
 bench get-app https://github.com/aerele/india-banking-connector --branch version-16
-bench get-app https://github.com/amansfrappe/aubanking --branch version-16
+bench get-app https://github.com/amansfrappe/aubanking --branch main
 bench --site your-site install-app erpnext
 bench --site your-site install-app india_banking
 bench --site your-site install-app india_banking_connector
