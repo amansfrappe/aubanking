@@ -4,7 +4,9 @@
   a certificate attached as the Private Key).
 - `ICICIConnectorMixin`: ICICI Account Services Suite v2.6 (Dec 2026 UAT kit).
   * API Secret set  -> Generate Token API, `Authorization: Bearer <token>` on every call.
-  * Encryption set  -> JSON hybrid packet for every request and response.
+  * Encryption set  -> JSON hybrid packet for every request and response, and the
+    `x-forwarded-for` header from IP Address (v2.6 hybrid mode headers).
+  Statement rows always get ISO dates (ICICI sends DD-MM-YYYY, read month-first downstream).
   Both stay off until filled on the connector, so other connectors keep Aerele's flow.
 """
 
@@ -24,6 +26,7 @@ from cryptography.hazmat.primitives.asymmetric import padding
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from frappe import _
+from frappe.utils import getdate
 from india_banking_connector.india_banking_connector.doctype.bank_request_log.bank_request_log import (
 	create_api_log,
 )
@@ -100,16 +103,33 @@ class ICICIConnectorMixin:
 		return result
 
 	def get_formated_response(self, data, res_dict, method):
+		if method not in ("registration_status", "bank_statement"):
+			return super().get_formated_response(data, res_dict, method)
+
+		data = json.loads(data) if isinstance(data, str) else dict(data)
+		success = str(data.get("RESPONSE", "")).upper() == "SUCCESS"
 		if method == "registration_status":
-			data = json.loads(data) if isinstance(data, str) else dict(data)
-			if str(data.get("RESPONSE", "")).upper() == "SUCCESS":
+			if success:
 				data["RESPONSE"] = "Success"
-		return super().get_formated_response(data, res_dict, method)
+			return super().get_formated_response(data, res_dict, method)
+
+		if success:
+			data["RESPONSE"] = "SUCCESS"
+		super().get_formated_response(data, res_dict, method)
+		if data and not success:
+			res_dict.server_status = "Failed"
+			res_dict.message = data.get("MESSAGE") or data
+		for row in res_dict.bank_statements or []:
+			if row.get("transaction_date"):
+				row["transaction_date"] = str(getdate(row["transaction_date"], parse_day_first=True))
+		return res_dict
 
 	def headers(self, mode_of_transfer=None, params=None):
 		headers = super().headers(mode_of_transfer, params)
 		if self.btb_encryption:
 			headers["content-type"] = "application/json"
+			if self.ip_address:
+				headers["x-forwarded-for"] = self.ip_address
 		if self.get_password("btb_api_secret", raise_exception=False):
 			headers["Authorization"] = f"Bearer {self.get_access_token()}"
 		return headers
@@ -191,7 +211,9 @@ class ICICIConnectorMixin:
 		if not response.ok:
 			return frappe._dict(
 				status="Request Failure",
-				message=_("Bank request failed (HTTP {0}).").format(response.status_code),
+				message=_("Bank request failed (HTTP {0}): {1}").format(
+					response.status_code, response.text[:500]
+				),
 			)
 
 		packet = response.json()
