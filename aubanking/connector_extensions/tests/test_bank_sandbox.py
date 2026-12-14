@@ -7,11 +7,17 @@ from cryptography.hazmat.primitives import padding, serialization
 from cryptography.hazmat.primitives.asymmetric import padding as rsa_padding
 from cryptography.hazmat.primitives.asymmetric import rsa
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from frappe.tests import IntegrationTestCase
 from india_banking_connector.connectors.doctype.hdfc_connector.hdfc_connector import HDFCConnector
 from india_banking_connector.connectors.doctype.icici_connector.icici_connector import ICICIConnector
 
-from aubanking.connector_extensions.icici_connector import HYBRID_CBC, ICICIConnectorMixin
+from aubanking.connector_extensions.icici_connector import (
+	HYBRID_CBC,
+	HYBRID_GCM,
+	OAEP_SHA256,
+	ICICIConnectorMixin,
+)
 
 MODULE = "aubanking.connector_extensions.icici_connector"
 
@@ -94,10 +100,11 @@ class TestBankSandbox(IntegrationTestCase):
 					save.assert_called_once_with("registration_status", "Registered")
 				else:
 					save.assert_not_called()
-		self.assertEqual(
-			connector.get_decrypted_response(Mock(ok=False, status_code=503), "registration_status").status,
-			"Request Failure",
+		failure = connector.get_decrypted_response(
+			Mock(ok=False, status_code=500, text='{"errorcode":8010}'), "registration_status"
 		)
+		self.assertEqual(failure.status, "Request Failure")
+		self.assertIn("8010", failure.message)
 
 	def test_explicit_iv_and_cleartext_gateway_error(self):
 		connector = self.connector()
@@ -145,6 +152,57 @@ class TestBankSandbox(IntegrationTestCase):
 			result = connector.get_bank_statement()
 		self.assertEqual([row["transaction_amount"] for row in result.bank_statements], [-125, 50])
 		self.assertEqual(result.last_transaction_id, "cursor")
+
+	def gcm_packet(self, data):
+		key, iv = AESGCM.generate_key(bit_length=256), b"123456789012"
+		return {
+			"encryptedKey": b64encode(self.key.public_key().encrypt(key, OAEP_SHA256)).decode(),
+			"encryptedData": b64encode(
+				iv + AESGCM(key).encrypt(iv, json.dumps(data).encode(), None)
+			).decode(),
+			"iv": "",
+			"oaepHashingAlgorithm": "SHA-256",
+		}
+
+	def fetch_statement(self, connector, bank_data):
+		response = Mock(ok=True)
+		response.json.return_value = self.gcm_packet(bank_data)
+		with (
+			patch.object(connector, "update_client_details"),
+			patch.object(connector, "get_account_config", return_value={}),
+			patch.object(connector, "load_icici_public_key", return_value=self.key.public_key()),
+			patch.object(connector, "read_file", return_value=self.pem),
+			patch.object(connector, "set_decrypted_response"),
+			patch(
+				"india_banking_connector.connectors.doctype.icici_connector.icici_connector.create_api_log"
+			),
+			patch(f"{MODULE}.requests.post", return_value=response) as post,
+		):
+			return connector.get_bank_statement(), post
+
+	def test_v26_statement_dates_headers_and_failure(self):
+		connector = self.connector()
+		connector.update({"btb_encryption": HYBRID_GCM, "ip_address": "203.0.113.7"})
+		result, post = self.fetch_statement(
+			connector,
+			{
+				"RESPONSE": "SUCCESS",
+				"Record": {"TYPE": "CR", "AMOUNT": "1,50,000.00", "TXNDATE": "05-12-2026 10:21:00"},
+			},
+		)
+		self.assertEqual(result.server_status, "Success")
+		self.assertEqual(result.bank_statements[0]["transaction_date"], "2026-12-05")
+		self.assertEqual(result.bank_statements[0]["transaction_amount"], 150000)
+		headers = post.call_args.kwargs["headers"]
+		self.assertEqual(headers["x-forwarded-for"], "203.0.113.7")
+		self.assertEqual(headers["content-type"], "application/json")
+
+		result, _post = self.fetch_statement(
+			connector, {"RESPONSE": "FAILURE", "MESSAGE": "Aggregator Registration missing"}
+		)
+		self.assertEqual(result.server_status, "Failed")
+		self.assertEqual(result.message, "Aggregator Registration missing")
+		self.assertFalse(result.bank_statements)
 
 	def test_hdfc_single_payment_transport(self):
 		class SandboxHDFC(HDFCConnector):
