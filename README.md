@@ -77,7 +77,7 @@ Tests live under `aubanking/`, including `payouts/tests/`, `connector_extensions
 ## Roadmap: Not built yet
 
 - **M0:** managed dependency branches and a clean-site installation CI job are outside this repository's shipped checks. Its workflow runs lint and test-file checks, not a bank integration environment. Confirm the deployed dependency pair and complete bank UAT separately.
-- **M3/M5:** the current fee producer passes document-specific purpose labels, not registered source codes. The Link requires an existing Payout Source. [INFERENCE] A missing matching code can block order creation. No automatic fee settlement subscriber is registered for the statement hook in the reviewed fee release.
+- **M3/M5:** order creation accepts only a Payout Source code synced from `aubanking_payout_sources`. The document stays in the separate source reference. Statement lines settle, fail or reverse the matching payout row for the same Company and bank account, and the same line can be replayed.
 - **M2/M3:** no universal name inquiry or HDFC bulk support is supplied here. Registration inquiry is an ICICI document method, not a standalone accounts RPC. Do not infer bank certification from offline coverage.
 
 ## Operational reference

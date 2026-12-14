@@ -19,6 +19,9 @@ def verify_account(bank_account: str) -> dict:
 	if not company:
 		frappe.throw(_("Set the Bank Account Company before requesting verification."))
 	check_company(company)
+	from aubanking.payouts.sources import require_source
+
+	require_source("Account Verification")
 	validate_bank_account(account, company, account.party_type, account.party)
 	result = {
 		"verified": bool(account.aub_verified),

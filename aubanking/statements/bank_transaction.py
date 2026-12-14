@@ -10,6 +10,9 @@ def after_insert(doc, method=None):
 	if not is_enabled(company):
 		return
 	link_payout(doc, company)
+	from aubanking.statements.settlement import on_statement
+
+	on_statement(doc)
 	for handler in frappe.get_hooks("aubanking_bank_transaction_created"):
 		frappe.get_attr(handler)(doc)
 
