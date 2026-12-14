@@ -2,7 +2,7 @@ import frappe
 from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
 from frappe.permissions import add_permission, update_permission_property
 
-from aubanking.payouts.sources import preserve_existing_sources, sync
+from aubanking.payouts.sources import ACCOUNT_VERIFICATION, ensure_source, preserve_existing_sources, sync
 
 CUSTOM_FIELDS = {
 	"Payment Order Summary": [
@@ -97,6 +97,7 @@ CUSTOM_FIELDS = {
 def setup():
 	preserve_existing_sources()
 	sync()
+	ensure_source(ACCOUNT_VERIFICATION)
 	create_custom_fields(CUSTOM_FIELDS)
 	permissions = {
 		"Payment Order": {

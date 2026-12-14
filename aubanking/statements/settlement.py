@@ -2,14 +2,16 @@
 
 A withdrawal with the exact UTR settles a Processed row and reconciles its
 Payment Entry. The same reference on a Failed or Rejected row records the
-failure and leaves the voucher alone. A later credit reverses a settled row.
-Running the same line again returns the same outcome.
+failure and leaves the voucher alone. A later credit reverses a settled row through the same cancel path a failed
+payout uses, then notifies the registered producer once. Running the same line
+again returns the same outcome.
 """
 
 import frappe
 from frappe import _
 
 from aubanking import api
+from aubanking.payouts.payment_order import emit_status_changes
 
 SETTLED = "settled"
 FAILED = "failed"
@@ -38,7 +40,7 @@ def apply(doc):
 
 def _rows(reference, company, bank_account):
 	return frappe.db.sql(
-		"""select s.name, s.payment_entry, s.payment_status
+		"""select s.name, s.parent, s.payment_entry, s.payment_status
 		from `tabPayment Order Summary` s
 		inner join `tabPayment Order` p on p.name = s.parent
 		where BINARY s.reference_number = BINARY %s and p.company = %s
@@ -64,10 +66,20 @@ def _receipt(doc, row, company):
 def _reversal(doc, row, company):
 	if row.payment_status not in ("Processed", "Failed"):
 		return None
-	if row.payment_status == "Processed":
-		frappe.db.set_value("Payment Order Summary", row.name, "payment_status", "Failed")
-		if _payment(row.payment_entry, company):
-			frappe.db.set_value("Payment Entry", row.payment_entry, "status", "Cancelled")
+	if row.payment_status != "Processed":
+		return REVERSED
+	order = frappe.get_doc("Payment Order", row.parent)
+	old = {item.name: item.payment_status for item in order.summary}
+	frappe.db.set_value("Payment Order Summary", row.name, "payment_status", "Failed")
+	if _payment(row.payment_entry, company):
+		payment = frappe.get_doc("Payment Entry", row.payment_entry)
+		payment.flags.from_bank_failure = True
+		try:
+			payment.cancel()
+		finally:
+			payment.flags.pop("from_bank_failure", None)
+	order.reload()
+	emit_status_changes(order, old)
 	return REVERSED
 
 

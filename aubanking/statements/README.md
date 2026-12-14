@@ -9,9 +9,11 @@ matches are left alone; ambiguity creates an Error Log for manual reconciliation
 
 The same line is then matched to one payout row. A withdrawal settles a
 Processed row and reconciles its Payment Entry, or records a Failed or Rejected
-row without changing the voucher. A later credit of that reference reverses the
-settled row. Running the same line again does not repeat the change. The match
-uses the statement Company and bank account only.
+row without changing the voucher. A later credit of that reference reverses a
+settled row the same way a failed payout does: the Payment Entry is cancelled
+through its cancel API, the row becomes Failed, and the registered producer is
+notified once. A replay of that credit does nothing again. The match uses the
+statement Company and bank account only.
 
 After that, `aubanking_bank_transaction_created(doc)` notifies optional
 consumers such as aufees. Consumers register dotted functions in hooks; no
