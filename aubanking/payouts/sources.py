@@ -3,6 +3,8 @@
 import frappe
 from frappe import _
 
+ACCOUNT_VERIFICATION = "Account Verification"
+
 
 def registry():
 	result = {}

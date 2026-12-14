@@ -125,7 +125,10 @@ for the fork's row statuses; Processed means paid.
 
 Payout Source is a global master linked by its exact code. Installed apps register
 `aubanking_payout_sources` (a mapping from source code to handler class path) in hooks.
-Migration syncs those codes; Vendor is built in with no handler. Handler classes
+Migration syncs those codes. Vendor and Account Verification are built in, so a
+site without another app can still verify an account. Account Verification has
+no handler; another app may register one for the same code without creating a
+second master. Handler classes
 may implement `on_status(payment_order, row_id, old, new)` and
 `on_order_closed(payment_order)`. Closure fires when a transition leaves every
 row Processed/Failed/Rejected; a later retry can close the order again.
