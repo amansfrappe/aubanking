@@ -83,7 +83,9 @@ def _finish(
 	order.company_bank = bank_account.bank
 	order.account = bank_account.account
 	order.posting_date = scheduled_on or today()
-	order.aub_payout_source = purpose
+	from aubanking.payouts.sources import require_source
+
+	order.aub_payout_source = require_source(purpose)
 	order.aub_source_doctype = reference_doctype
 	order.aub_source_name = reference_name
 	order.default_mode_of_transfer = get(company, "default_mode_of_transfer")

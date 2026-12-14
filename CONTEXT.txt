@@ -192,9 +192,10 @@ Hooks consumed from installed apps:
     listeners run before source-specific dispatch. A retry may return to Pending.
   aubanking_window_blocked(payment_order, window) — queue decision with reason
     and next opening. No bank payment has been proved by this event.
-  aubanking_bank_transaction_created(doc) — enabled Company only, after matching,
-    including unmatched credits. No automatic fee settlement subscriber was
-    found on the reviewed aufees main branch. Do not assume deposits are matched.
+  aubanking_bank_transaction_created(doc) — enabled Company only, after payout
+    allocation and settlement outcome. A withdrawal settles a Processed row or
+    records a Failed/Rejected row. A later credit of the same reference reverses
+    that row. Replay returns the same outcome. Deposits still reach consumers.
 
 CONFIGURATION MODEL
 Banking Settings supplies site defaults. Banking Company Settings is named by

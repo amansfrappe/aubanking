@@ -1,6 +1,7 @@
 """Optional payout producers register handlers through aubanking_payout_sources."""
 
 import frappe
+from frappe import _
 
 
 def registry():
@@ -12,6 +13,14 @@ def registry():
 			frappe.throw(f"Payout Source {code} has conflicting registered handlers.")
 		result[code] = paths[0] if paths else None
 	return result
+
+
+def require_source(code):
+	if not code or not frappe.db.exists("Payout Source", code):
+		frappe.throw(
+			_("Payout Source {0} is not registered. Register it before creating a payout.").format(code)
+		)
+	return code
 
 
 def ensure_source(code):
