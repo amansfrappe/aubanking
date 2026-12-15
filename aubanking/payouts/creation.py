@@ -103,6 +103,8 @@ def _finish(
 		)
 		or []
 	):
+		if not row.get("mode_of_transfer"):
+			row["mode_of_transfer"] = order.default_mode_of_transfer
 		row["payment_status"] = "Pending"
 		order.append("summary", row)
 	order.total = sum(row.amount for row in order.summary)
