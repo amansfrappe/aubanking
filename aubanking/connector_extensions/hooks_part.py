@@ -1,4 +1,7 @@
 HOOKS = {
+	"override_whitelisted_methods": {
+		"india_banking.india_banking.doctype.india_banking_connector.india_banking_connector.get_bank_statement": "aubanking.api.get_bank_statement"
+	},
 	"extend_doctype_class": {
 		"ICICI Connector": "aubanking.connector_extensions.icici_connector.ICICIConnectorMixin",
 		"India Banking Connector": "aubanking.connector_extensions.india_banking_connector.AUIndiaBankingConnector",
