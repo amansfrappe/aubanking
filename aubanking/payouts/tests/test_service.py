@@ -300,6 +300,7 @@ class TestPayouts(IntegrationTestCase):
 				"company": company.name,
 				"enabled": "Yes",
 				"validate_cutoff": "No",
+				"default_mode_of_transfer": "NEFT",
 			}
 		).insert()
 		bank_group = frappe.db.get_value(
