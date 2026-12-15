@@ -394,7 +394,7 @@ class TestPayouts(IntegrationTestCase):
 						"amount": 100,
 						"party_bank_account": banks[1],
 						"account": payable,
-					}
+					},
 				],
 				"Vendor",
 			)
@@ -407,12 +407,32 @@ class TestPayouts(IntegrationTestCase):
 		self.assertEqual(entry.docstatus, 0)
 		self.assertEqual(entry.party_bank_account, banks[1])
 		self.assertEqual(order.aub_created_by_maker, "Administrator")
-
-	def test_summary_preserves_explicit_transfer_mode(self):
-		row = {"amount": 100, "mode_of_transfer": "RTGS"}
-		if not row.get("mode_of_transfer"):
-			row["mode_of_transfer"] = "NEFT"
-		self.assertEqual(row["mode_of_transfer"], "RTGS")
+		journal = frappe.get_doc(
+			{
+				"doctype": "Journal Entry",
+				"voucher_type": "Bank Entry",
+				"company": company.name,
+				"posting_date": frappe.utils.today(),
+				"cheque_no": "Test bank entry",
+				"cheque_date": frappe.utils.today(),
+				"accounts": [
+					{
+						"account": payable,
+						"party_type": "Supplier",
+						"party": supplier.name,
+						"bank_account": banks[1],
+						"debit_in_account_currency": 50,
+					},
+					{"account": bank_ledger, "credit_in_account_currency": 50},
+				],
+			}
+		).insert()
+		journal.submit()
+		with patch("aubanking.payouts.creation.require_role"):
+			mapped = frappe.get_doc("Payment Order", api.create_payment_order_from_bank_entry(journal.name))
+		self.assertEqual(mapped.docstatus, 0)
+		self.assertEqual(mapped.aub_source_name, journal.name)
+		self.assertEqual(mapped.summary[0].amount, 50)
 
 	def test_company_user_permission_blocks_other_company(self):
 		frappe.set_user("Administrator")
