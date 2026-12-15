@@ -404,6 +404,60 @@ class TestPayouts(IntegrationTestCase):
 		self.assertEqual(order.summary[0].bank_account, banks[1])
 		self.assertEqual(order.summary[0].amount, 100)
 		self.assertEqual(order.summary[0].mode_of_transfer, "NEFT")
+		with patch(
+			"aubanking.payouts.creation.get_party_summary",
+			return_value=[
+				{
+					"bank_account": banks[1],
+					"party_type": "Supplier",
+					"party": supplier.name,
+					"amount": 200000,
+					"mode_of_transfer": "RTGS",
+				}
+			],
+		):
+			explicit_name = api.create_payment_order(
+				company.name,
+				banks[0],
+				[
+					{
+						"party_type": "Supplier",
+						"party": supplier.name,
+						"amount": 200000,
+						"party_bank_account": banks[1],
+						"account": payable,
+					}
+				],
+				"Vendor",
+			)
+		self.assertEqual(frappe.get_doc("Payment Order", explicit_name).summary[0].mode_of_transfer, "RTGS")
+		with patch(
+			"aubanking.payouts.creation.get_party_summary",
+			return_value=[
+				{
+					"bank_account": banks[1],
+					"party_type": "Supplier",
+					"party": supplier.name,
+					"amount": 100,
+					"mode_of_transfer": None,
+				}
+			],
+		):
+			defaulted_name = api.create_payment_order(
+				company.name,
+				banks[0],
+				[
+					{
+						"party_type": "Supplier",
+						"party": supplier.name,
+						"amount": 100,
+						"party_bank_account": banks[1],
+						"account": payable,
+					}
+				],
+				"Vendor",
+			)
+		self.assertEqual(frappe.get_doc("Payment Order", defaulted_name).summary[0].mode_of_transfer, "NEFT")
 		entry = frappe.get_doc("Payment Entry", order.references[0].payment_entry)
 		self.assertEqual(entry.docstatus, 0)
 		self.assertEqual(entry.party_bank_account, banks[1])
