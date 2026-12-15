@@ -125,6 +125,67 @@ class TestExecution(IntegrationTestCase):
 				self.connector.update_payment_status(self.order)
 			self.assertEqual(self.order.db_set.call_args.args[1], expected)
 
+	def test_statement_failure_is_returned_by_public_connector_call(self):
+		failure = frappe._dict(server_status="Failed", message="Gateway denied", bank_statements=[])
+		with (
+			patch.object(IndiaBankingConnector, "get_response_details", return_value=failure),
+			patch.object(
+				IndiaBankingConnector,
+				"get_bank_statement",
+				lambda connector, *args, **kwargs: connector.get_response_details(None),
+			),
+		):
+			result = self.connector.get_bank_statement(
+				frappe._dict(bank_account_no="123", bank="Example Bank")
+			)
+		self.assertEqual(result.server_status, "Failed")
+
+	def test_public_statement_api_surfaces_failure(self):
+		failure = frappe._dict(server_status="Failed", message="Gateway denied")
+		with patch(
+			"india_banking.india_banking.doctype.india_banking_connector.india_banking_connector.get_bank_statement",
+			return_value=failure,
+		):
+			from aubanking.api import get_bank_statement
+
+			result = get_bank_statement("bank")
+		self.assertEqual(result, failure)
+
+	def test_public_rpc_dispatches_override_and_surfaces_failure(self):
+		failure = frappe._dict(server_status="Failed", message="Gateway denied")
+		with (
+			patch(
+				"india_banking.india_banking.doctype.india_banking_connector.india_banking_connector.get_bank_statement",
+				return_value=failure,
+			),
+			patch("aubanking.api.frappe.msgprint") as msgprint,
+		):
+			from frappe.handler import execute_cmd
+
+			self.assertIn(frappe.get_attr("aubanking.api.get_bank_statement"), frappe.whitelisted)
+			frappe.local.request = frappe._dict(method="POST")
+			frappe.form_dict = frappe._dict(bank_account_name="bank")
+			result = execute_cmd(
+				"india_banking.india_banking.doctype.india_banking_connector.india_banking_connector.get_bank_statement"
+			)
+		self.assertEqual(result, failure)
+		msgprint.assert_called_once_with("Gateway denied", indicator="red")
+
+	def test_public_statement_api_surfaces_http_failure(self):
+		failure = frappe._dict(status="Request Failure", message="HTTP 502")
+		with (
+			patch("aubanking.api.frappe.msgprint") as msgprint,
+			patch(
+				"india_banking.india_banking.doctype.india_banking_connector.india_banking_connector.get_bank_statement",
+				return_value=failure,
+			),
+		):
+			from aubanking.api import get_bank_statement
+
+			result = get_bank_statement("bank")
+		self.assertEqual(result.status, "Request Failure")
+		msgprint.assert_called_once_with("HTTP 502", indicator="red")
+
 	def test_window_uses_exact_mode_and_timezone(self):
 		rule = {
 			"name": "window",

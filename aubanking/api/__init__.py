@@ -81,3 +81,21 @@ def is_retry_allowed(payment_order, failure=None):
 	from aubanking.payouts.attempts import is_retry_allowed as check
 
 	return check(payment_order, failure)
+
+
+@frappe.whitelist()
+def get_bank_statement(
+	bank_account_name,
+	from_date=None,
+	to_date=None,
+	is_paginated=False,
+	last_tran_id=None,
+):
+	from india_banking.india_banking.doctype.india_banking_connector.india_banking_connector import (
+		get_bank_statement as fetch,
+	)
+
+	result = fetch(bank_account_name, from_date, to_date, is_paginated, last_tran_id)
+	if result and (result.get("server_status") == "Failed" or result.get("status") == "Request Failure"):
+		frappe.msgprint(result.get("message") or frappe._("Statement fetch failed."), indicator="red")
+	return result

@@ -206,8 +206,22 @@ class AUIndiaBankingConnector:
 
 	def get_response_details(self, response):
 		details = super().get_response_details(response)
+		if getattr(self.flags, "aub_statement_fetch", False):
+			self.flags.aub_statement_response = details
 		order = self.flags.aub_response_order
 		return attempts.map_response(order, details) if order and is_enabled(order.company) else details
+
+	def get_bank_statement(
+		self, bank_account, from_date=None, to_date=None, is_paginated=False, last_tran_id=None
+	):
+		self.flags.aub_statement_fetch = True
+		self.flags.aub_statement_response = None
+		try:
+			super().get_bank_statement(bank_account, from_date, to_date, is_paginated, last_tran_id)
+			return self.flags.aub_statement_response
+		finally:
+			self.flags.aub_statement_fetch = False
+			self.flags.aub_statement_response = None
 
 	def update_payment_status(self, payment_order):
 		result = super().update_payment_status(payment_order)
