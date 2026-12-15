@@ -87,6 +87,22 @@ class TestBankingSettings(IntegrationTestCase):
 			self.skipTest("Optional aufrappe integration is not installed")
 		self.assert_resolution()
 
+	def test_timezone_uses_configured_system_timezone(self):
+		self._set_system_timezone("UTC")
+		self.assertEqual(settings.get(self.branch.name, "banking_timezone"), "UTC")
+
+	def test_timezone_uses_explicit_default_when_system_timezone_is_unset(self):
+		self._set_system_timezone("")
+		self.assertEqual(settings.get(self.branch.name, "banking_timezone", "Europe/London"), "Europe/London")
+
+	def test_timezone_is_none_when_system_timezone_and_default_are_unset(self):
+		self._set_system_timezone("")
+		self.assertIsNone(settings.get(self.branch.name, "banking_timezone"))
+
+	def _set_system_timezone(self, value):
+		frappe.db.set_single_value("System Settings", "time_zone", value)
+		frappe.clear_cache()
+
 	def test_rule_tables_replace_instead_of_merge(self):
 		self.single.append("cutoff_rules", {"start_time": "08:00:00", "cutoff_time": "17:00:00"})
 		self.single.save()
