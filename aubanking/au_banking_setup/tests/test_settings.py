@@ -20,6 +20,8 @@ class TestBankingSettings(IntegrationTestCase):
 		self.group = self.company("Group", is_group=1)
 		self.school = self.company("School", self.group.name, is_group=1)
 		self.branch = self.company("Branch", self.school.name)
+		self.system_timezone = frappe.db.get_single_value("System Settings", "time_zone")
+		self.addCleanup(self._restore_system_timezone)
 		self.single = frappe.get_single("Banking Settings")
 		self.single.update(
 			{
@@ -38,6 +40,10 @@ class TestBankingSettings(IntegrationTestCase):
 
 			invalidate()
 			self.addCleanup(invalidate)
+
+	def _restore_system_timezone(self):
+		frappe.db.set_single_value("System Settings", "time_zone", self.system_timezone or "")
+		frappe.clear_cache()
 
 	def company(self, label, parent=None, is_group=0):
 		suffix = frappe.generate_hash(length=6)
@@ -86,6 +92,22 @@ class TestBankingSettings(IntegrationTestCase):
 		if "aufrappe" not in frappe.get_installed_apps():
 			self.skipTest("Optional aufrappe integration is not installed")
 		self.assert_resolution()
+
+	def test_timezone_uses_configured_system_timezone(self):
+		self._set_system_timezone("UTC")
+		self.assertEqual(settings.get(self.branch.name, "banking_timezone"), "UTC")
+
+	def test_timezone_uses_explicit_default_when_system_timezone_is_unset(self):
+		self._set_system_timezone("")
+		self.assertEqual(settings.get(self.branch.name, "banking_timezone", "Europe/London"), "Europe/London")
+
+	def test_timezone_is_none_when_system_timezone_and_default_are_unset(self):
+		self._set_system_timezone("")
+		self.assertIsNone(settings.get(self.branch.name, "banking_timezone"))
+
+	def _set_system_timezone(self, value):
+		frappe.db.set_single_value("System Settings", "time_zone", value)
+		frappe.clear_cache()
 
 	def test_rule_tables_replace_instead_of_merge(self):
 		self.single.append("cutoff_rules", {"start_time": "08:00:00", "cutoff_time": "17:00:00"})
