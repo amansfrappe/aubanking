@@ -20,6 +20,8 @@ class TestBankingSettings(IntegrationTestCase):
 		self.group = self.company("Group", is_group=1)
 		self.school = self.company("School", self.group.name, is_group=1)
 		self.branch = self.company("Branch", self.school.name)
+		self.system_timezone = frappe.db.get_single_value("System Settings", "time_zone")
+		self.addCleanup(self._restore_system_timezone)
 		self.single = frappe.get_single("Banking Settings")
 		self.single.update(
 			{
@@ -38,6 +40,10 @@ class TestBankingSettings(IntegrationTestCase):
 
 			invalidate()
 			self.addCleanup(invalidate)
+
+	def _restore_system_timezone(self):
+		frappe.db.set_single_value("System Settings", "time_zone", self.system_timezone or "")
+		frappe.clear_cache()
 
 	def company(self, label, parent=None, is_group=0):
 		suffix = frappe.generate_hash(length=6)
