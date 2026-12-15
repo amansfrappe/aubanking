@@ -163,11 +163,13 @@ class TestExecution(IntegrationTestCase):
 			from frappe.handler import execute_cmd
 
 			self.assertIn(frappe.get_attr("aubanking.api.get_bank_statement"), frappe.whitelisted)
-			frappe.local.request = frappe._dict(method="POST")
-			frappe.form_dict = frappe._dict(bank_account_name="bank")
-			result = execute_cmd(
-				"india_banking.india_banking.doctype.india_banking_connector.india_banking_connector.get_bank_statement"
-			)
+			with (
+				patch.object(frappe.local, "request", frappe._dict(method="POST"), create=True),
+				patch.object(frappe.local, "form_dict", frappe._dict(bank_account_name="bank"), create=True),
+			):
+				result = execute_cmd(
+					"india_banking.india_banking.doctype.india_banking_connector.india_banking_connector.get_bank_statement"
+				)
 		self.assertEqual(result, failure)
 		msgprint.assert_called_once_with("Gateway denied", indicator="red")
 
