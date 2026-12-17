@@ -3,7 +3,7 @@
  "name": "Banking Setup",
  "label": "Banking Setup",
  "title": "Banking Setup",
- "module": "AU Banking Setup",
+ "module": "Banking Setup",
  "app": "aubanking",
  "public": 1,
  "standard": 1,

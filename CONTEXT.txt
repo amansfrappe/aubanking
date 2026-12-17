@@ -1,5 +1,5 @@
 PURPOSE
-AU Banking (aubanking) is an optional payout policy layer for ERPNext v16.
+Banking Operations (aubanking) is an optional payout policy layer for ERPNext v16.
 Use it to prepare, approve, release and monitor outgoing payments, or to match
 withdrawals after statement import. Start at README.md for setup. This file
 explains the boundaries and the paths to inspect before changing behaviour.
@@ -58,7 +58,7 @@ while another installed app requires aubanking or bank outcomes are pending.
 
 WHAT IT OWNS
 Five modules listed in aubanking/modules.txt. Six native DocTypes:
-  AU Banking Setup: Banking Settings (Single); Banking Company Settings (one
+  Banking Setup: Banking Settings (Single); Banking Company Settings (one
     per Company); Bank Cut-off Rule and Payment Retry Rule (child rows).
   Payouts: Payout Source (global master, name = source_code); Payout Attempt
     (child appended to Payment Order, not a separate voucher).
@@ -76,13 +76,13 @@ Upstream documents extended, not owned:
   Bank Transaction: after_insert only. ERPNext still owns allocations.
   Journal Entry: Desk action for submitted Bank Entry vouchers.
 
-Roles installed in aubanking/au_banking_setup/install.py:
+Roles installed in aubanking/banking_setup/install.py:
   Banking Administrator, Bank Payout Maker, Bank Payout Approver.
   aubanking/payouts/install.py adds Custom DocPerm records to upstream types.
   Makers can create/submit orders and prepare Payment Entries. Approvers can
   read/write orders and bank accounts. Neither role replaces Company scope.
 Workspaces: Banking Setup, Bank Payouts, Bank Connectors, Bank Statements,
-Certificate Validation and the aggregate AU Banking workspace.
+Certificate Validation and the aggregate Banking Operations workspace.
 Reports under aubanking/payouts/report/:
   Payout Register — order and summary facts including source, mode, UTR.
   Failed & Pending Payouts — pending age, next window and retry timing.
@@ -91,7 +91,7 @@ Cards: Payouts pending release, Payouts failed today, Amount paid this month.
 The amount card uses a selected or default Company, not a mixed-currency sum.
 
 DEPENDENCIES AND RELATIONSHIPS
-Hard requirements in aubanking/au_banking_setup/hooks_part.py:
+Hard requirements in aubanking/banking_setup/hooks_part.py:
   erpnext — Company tree, accounts, payment and journal vouchers, orders and
     Bank Transaction allocation. Frappe supplies the underlying framework.
   india_banking — aubanking/payouts/creation.py uses
@@ -102,7 +102,7 @@ Hard requirements in aubanking/au_banking_setup/hooks_part.py:
   india_banking_connector — Connector Settings, Connector Map, bank transport,
     ICICI and HDFC connector documents. Credentials stay with the dependency.
 
-Optional platform: aubanking/au_banking_setup/settings.py imports
+Optional platform: aubanking/banking_setup/settings.py imports
 aufrappe.config.get only when installed. The hook aufrappe_settings_doctypes
 maps Banking Company Settings to Banking Settings. No aueducation Company field
 is needed. There is no hard HR dependency or import of a producer app here.
@@ -199,7 +199,7 @@ Hooks consumed from installed apps:
 
 CONFIGURATION MODEL
 Banking Settings supplies site defaults. Banking Company Settings is named by
-Company. aubanking.au_banking_setup.settings.get(company, fieldname, default=None)
+Company. aubanking.banking_setup.settings.get(company, fieldname, default=None)
 resolves leaf → parent_company ancestors → Single (Branch → School → Group →
 Single on education sites). Blank inherits. Yes/No overrides are explicit.
 Retry counts and delays use whole-number Data; zero is meaningful. An entire
@@ -264,7 +264,7 @@ Paths relative to aubanking/ unless stated otherwise:
   Duplicate top-level keys raise. Connector Extensions centralises doc_events
   and extend_doctype_class, including the Statements callback; statements/
   hooks_part.py has no entries. Do not register the same key twice.
-  au_banking_setup/ — install.py, settings.py, validation.py, doctypes and tests.
+  banking_setup/ — install.py, settings.py, validation.py, doctypes and tests.
   payouts/ — creation.py, payment_order.py, service.py, window.py, attempts.py,
     accounts.py, sources.py, tasks.py, cards.py, reporting.py, reports and tests.
   connector_extensions/ — india_banking_connector.py, icici_connector.py,
@@ -331,3 +331,10 @@ For duplicate replies and unresolved outcomes start at aubanking/payouts/attempt
 For offline coverage see aubanking/connector_extensions/tests/test_bank_sandbox.py
 and aubanking/statements/tests/test_bank_transaction.py. Check the installed
 banking dependencies before assuming support for any particular bank operation.
+
+NAMING AND INSTALLATION
+
+Use descriptive DocType, module and field names without a suite prefix. Check
+new names against upstream schemas and other installed apps. Keep package names
+and app-specific hook keys intact. This schema targets fresh sites; updating an
+existing site requires a separate data migration.

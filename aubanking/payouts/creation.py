@@ -9,7 +9,7 @@ from frappe import _
 from frappe.utils import flt, today
 from india_banking.overrides.payment_order import get_party_summary
 
-from aubanking.au_banking_setup.settings import get
+from aubanking.banking_setup.settings import get
 from aubanking.payouts.payment_order import check_company, require_role, validate_bank_account
 
 

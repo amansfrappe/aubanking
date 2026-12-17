@@ -1,6 +1,6 @@
 from importlib import import_module
 
-MODULES = ("au_banking_setup", "payouts", "connector_extensions", "statements", "pki")
+MODULES = ("banking_setup", "payouts", "connector_extensions", "statements", "pki")
 
 
 def collect():

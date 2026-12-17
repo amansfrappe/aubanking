@@ -7,7 +7,7 @@ from india_banking.india_banking.doctype.india_banking_connector.india_banking_c
 	get_bank_connector,
 )
 
-from aubanking.au_banking_setup.settings import get
+from aubanking.banking_setup.settings import get
 from aubanking.payouts.payment_order import check_company, require_role, validate_bank_account
 
 

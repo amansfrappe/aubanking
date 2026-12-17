@@ -5,7 +5,7 @@ from frappe import _
 from frappe.utils import now_datetime
 from india_banking.india_banking.doctype.india_banking_connector import india_banking_connector as fork
 
-from aubanking.au_banking_setup.settings import get
+from aubanking.banking_setup.settings import get
 from aubanking.payouts import attempts
 from aubanking.payouts.payment_order import check_company, check_release, emit_status_changes, require_role
 

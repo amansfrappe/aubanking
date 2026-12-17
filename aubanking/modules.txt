@@ -1,4 +1,4 @@
-AU Banking Setup
+Banking Setup
 Payouts
 Connector Extensions
 Statements

@@ -5,7 +5,7 @@ from datetime import timedelta
 import frappe
 from frappe.utils import get_datetime, now_datetime
 
-from aubanking.au_banking_setup.settings import get
+from aubanking.banking_setup.settings import get
 from aubanking.payouts.window import matching_rule
 
 FAILURE_FIELDS = {

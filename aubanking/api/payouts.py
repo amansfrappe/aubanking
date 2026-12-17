@@ -1,7 +1,7 @@
 import frappe
 
 from aubanking import api
-from aubanking.au_banking_setup.settings import get
+from aubanking.banking_setup.settings import get
 
 
 @frappe.whitelist(methods=["POST"])

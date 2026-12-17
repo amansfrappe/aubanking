@@ -1,10 +1,9 @@
 {
  "doctype": "DocType",
- "name": "Banking Company Settings",
- "module": "AU Banking Setup",
+ "name": "Banking Settings",
+ "module": "Banking Setup",
  "engine": "InnoDB",
  "field_order": [
-  "company",
   "enabled",
   "validate_cutoff",
   "allow_holiday_payments",
@@ -22,31 +21,22 @@
  ],
  "fields": [
   {
-   "fieldname": "company",
-   "fieldtype": "Link",
-   "label": "Company",
-   "options": "Company",
-   "reqd": 1,
-   "unique": 1,
-   "in_list_view": 1
-  },
-  {
    "fieldname": "enabled",
-   "fieldtype": "Select",
+   "fieldtype": "Check",
    "label": "Enabled",
-   "options": "\nYes\nNo"
+   "default": "0"
   },
   {
    "fieldname": "validate_cutoff",
-   "fieldtype": "Select",
+   "fieldtype": "Check",
    "label": "Validate Cutoff",
-   "options": "\nYes\nNo"
+   "default": "1"
   },
   {
    "fieldname": "allow_holiday_payments",
-   "fieldtype": "Select",
+   "fieldtype": "Check",
    "label": "Allow Holiday Payments",
-   "options": "\nYes\nNo"
+   "default": "0"
   },
   {
    "fieldname": "banking_timezone",
@@ -68,12 +58,14 @@
   {
    "fieldname": "default_max_retry_attempts",
    "fieldtype": "Data",
-   "label": "Default Max Retry Attempts"
+   "label": "Default Max Retry Attempts",
+   "default": "3"
   },
   {
    "fieldname": "default_retry_delay_minutes",
    "fieldtype": "Data",
-   "label": "Default Retry Delay Minutes"
+   "label": "Default Retry Delay Minutes",
+   "default": "15"
   },
   {
    "fieldname": "retry_rules",
@@ -91,25 +83,28 @@
    "fieldname": "default_transfer_mode",
    "fieldtype": "Select",
    "label": "Default Transfer Mode",
-   "options": "\nSingle\nBulk"
+   "options": "Single\nBulk",
+   "default": "Single"
   },
   {
    "fieldname": "release_role",
    "fieldtype": "Link",
    "label": "Release Role",
-   "options": "Role"
+   "options": "Role",
+   "default": "Bank Payout Approver"
   },
   {
    "fieldname": "maker_checker",
-   "fieldtype": "Select",
+   "fieldtype": "Check",
    "label": "Maker Checker",
-   "options": "\nYes\nNo"
+   "default": "1"
   },
   {
    "fieldname": "account_verification",
    "fieldtype": "Select",
    "label": "Account Verification",
-   "options": "\nNone\nManual\nName inquiry"
+   "options": "None\nManual\nName inquiry",
+   "default": "None"
   }
  ],
  "permissions": [
@@ -131,6 +126,5 @@
  "track_changes": 1,
  "sort_field": "modified",
  "sort_order": "DESC",
- "autoname": "field:company",
- "naming_rule": "By fieldname"
+ "issingle": 1
 }

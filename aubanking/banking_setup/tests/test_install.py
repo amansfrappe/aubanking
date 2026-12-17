@@ -1,7 +1,7 @@
 import frappe
 from frappe.tests import IntegrationTestCase
 
-from aubanking.au_banking_setup.install import ROLES, setup_roles
+from aubanking.banking_setup.install import ROLES, setup_roles
 
 
 class TestInstall(IntegrationTestCase):

@@ -4,7 +4,7 @@ from datetime import date
 
 import frappe
 
-from aubanking.au_banking_setup.settings import get
+from aubanking.banking_setup.settings import get
 
 
 def is_enabled(company: str) -> bool:

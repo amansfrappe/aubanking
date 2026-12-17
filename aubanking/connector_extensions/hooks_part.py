@@ -4,8 +4,8 @@ HOOKS = {
 	},
 	"extend_doctype_class": {
 		"ICICI Connector": "aubanking.connector_extensions.icici_connector.ICICIConnectorMixin",
-		"India Banking Connector": "aubanking.connector_extensions.india_banking_connector.AUIndiaBankingConnector",
-		"Payment Order": "aubanking.payouts.payment_order.AUPaymentOrder",
+		"India Banking Connector": "aubanking.connector_extensions.india_banking_connector.IndiaBankingConnectorMixin",
+		"Payment Order": "aubanking.payouts.payment_order.PaymentOrderMixin",
 	},
 	"doc_events": {
 		"Bank Transaction": {"after_insert": "aubanking.statements.bank_transaction.after_insert"},

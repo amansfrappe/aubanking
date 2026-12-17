@@ -79,7 +79,7 @@ class TestAttempts(IntegrationTestCase):
 			IndiaBankingConnector,
 		)
 
-		from aubanking.connector_extensions.india_banking_connector import AUIndiaBankingConnector
+		from aubanking.connector_extensions.india_banking_connector import IndiaBankingConnectorMixin
 
 		del self.connector.get_payload
 		payloads = []
@@ -105,7 +105,7 @@ class TestAttempts(IntegrationTestCase):
 			return 1 if doctype == "Connector Map" else original_get_value(doctype, *args, **kwargs)
 
 		with (
-			patch.object(fixtures.Connector, "get_payload", AUIndiaBankingConnector.get_payload),
+			patch.object(fixtures.Connector, "get_payload", IndiaBankingConnectorMixin.get_payload),
 			patch.object(
 				IndiaBankingConnector,
 				"get_payload",

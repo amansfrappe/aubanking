@@ -4,7 +4,7 @@ import frappe
 from frappe import _
 
 from aubanking.api import is_enabled
-from aubanking.au_banking_setup.settings import get
+from aubanking.banking_setup.settings import get
 from aubanking.payouts import sources
 
 
@@ -63,7 +63,7 @@ def validate_bank_account(account, company, party_type=None, party=None):
 		frappe.throw(_("Bank Account must be approved."))
 
 
-class AUPaymentOrder:
+class PaymentOrderMixin:
 	def validate(self):
 		if is_enabled(self.company):
 			if not self.aub_payout_source:

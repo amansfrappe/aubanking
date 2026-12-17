@@ -1,7 +1,7 @@
 import frappe
 from frappe.tests import IntegrationTestCase
 
-from aubanking.au_banking_setup.validation import validate_settings
+from aubanking.banking_setup.validation import validate_settings
 
 
 class TestValidation(IntegrationTestCase):

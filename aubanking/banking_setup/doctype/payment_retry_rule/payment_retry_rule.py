@@ -1,6 +1,6 @@
 from frappe.model.document import Document
 
-from aubanking.au_banking_setup.validation import validate_counts
+from aubanking.banking_setup.validation import validate_counts
 
 
 class PaymentRetryRule(Document):

@@ -6,7 +6,7 @@ from zoneinfo import ZoneInfo
 import frappe
 from frappe.utils import get_datetime, get_system_timezone, get_time, now_datetime
 
-from aubanking.au_banking_setup.settings import get
+from aubanking.banking_setup.settings import get
 
 
 def matching_rule(company, field, bank, mode):
