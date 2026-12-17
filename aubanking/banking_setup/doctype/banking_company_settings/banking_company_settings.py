@@ -1,6 +1,6 @@
 from frappe.model.document import Document
 
-from aubanking.au_banking_setup.validation import validate_settings
+from aubanking.banking_setup.validation import validate_settings
 
 
 class BankingCompanySettings(Document):

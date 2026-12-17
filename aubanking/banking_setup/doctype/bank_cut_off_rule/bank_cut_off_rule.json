@@ -1,7 +1,7 @@
 {
  "doctype": "DocType",
  "name": "Bank Cut-off Rule",
- "module": "AU Banking Setup",
+ "module": "Banking Setup",
  "engine": "InnoDB",
  "istable": 1,
  "editable_grid": 1,

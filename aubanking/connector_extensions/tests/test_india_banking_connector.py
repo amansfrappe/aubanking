@@ -8,14 +8,14 @@ from india_banking.india_banking.doctype.india_banking_connector.india_banking_c
 	IndiaBankingConnector,
 )
 
-from aubanking.connector_extensions.india_banking_connector import AUIndiaBankingConnector
+from aubanking.connector_extensions.india_banking_connector import IndiaBankingConnectorMixin
 from aubanking.payouts.window import check_payment_window
 
 MODULE = "aubanking.connector_extensions.india_banking_connector"
 UPSTREAM = "india_banking.india_banking.doctype.india_banking_connector.india_banking_connector"
 
 
-class Connector(AUIndiaBankingConnector, IndiaBankingConnector):
+class Connector(IndiaBankingConnectorMixin, IndiaBankingConnector):
 	@property
 	def headers(self):
 		return {}

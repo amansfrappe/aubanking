@@ -1,12 +1,12 @@
 from frappe.model.document import Document
 
-from aubanking.au_banking_setup.validation import validate_settings
+from aubanking.banking_setup.validation import validate_settings
 
 
 class BankingSettings(Document):
 	"""Global banking defaults."""
 
-	au_explicit_zero = (
+	explicit_zero = (
 		"enabled",
 		"validate_cutoff",
 		"allow_holiday_payments",

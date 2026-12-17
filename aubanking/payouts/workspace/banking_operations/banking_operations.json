@@ -1,8 +1,8 @@
 {
  "doctype": "Workspace",
- "name": "AU Banking",
- "label": "AU Banking",
- "title": "AU Banking",
+ "name": "Banking Operations",
+ "label": "Banking Operations",
+ "title": "Banking Operations",
  "module": "Payouts",
  "app": "aubanking",
  "public": 1,

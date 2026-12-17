@@ -9,7 +9,7 @@ from requests.exceptions import ConnectionError as BankConnectionError
 from requests.exceptions import Timeout
 
 from aubanking.api import is_enabled
-from aubanking.au_banking_setup.settings import get
+from aubanking.banking_setup.settings import get
 from aubanking.payouts import attempts
 from aubanking.payouts.payment_order import check_release, emit_status_changes
 from aubanking.payouts.window import queue_if_closed
@@ -23,7 +23,7 @@ def is_otp_challenge(response):
 	)
 
 
-class AUIndiaBankingConnector:
+class IndiaBankingConnectorMixin:
 	@contextmanager
 	def runtime_mode(self, order):
 		original = self.bulk_transaction

@@ -5,8 +5,8 @@ import frappe
 from frappe.tests import IntegrationTestCase
 from frappe.utils import get_time
 
-from aubanking.au_banking_setup import settings
-from aubanking.au_banking_setup.install import ROLES, setup
+from aubanking.banking_setup import settings
+from aubanking.banking_setup.install import ROLES, setup
 from aubanking.connector_extensions.install import CUSTOM_FIELDS
 
 

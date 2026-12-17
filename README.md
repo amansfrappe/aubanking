@@ -1,4 +1,6 @@
-# AU Banking (`aubanking`)
+# Banking Operations (`aubanking`)
+
+Use this schema on a fresh site with matching versions of the suite apps. App package names and app-specific hooks are unchanged; DocTypes and custom fields use descriptive names without a suite prefix.
 
 For ERPNext v16 finance teams that need controlled bank payouts, this app adds a second-person release check, payment windows, retry history and statement matching to existing Payment Orders. It can be installed without any education or HR app. The banking dependencies still import statements and communicate with banks; this app governs when to send money and what to do with the result. See [CONTEXT.txt](CONTEXT.txt) for contracts, code paths and known integration limits.
 
@@ -6,19 +8,19 @@ For ERPNext v16 finance teams that need controlled bank payouts, this app adds a
 
 | Module | What it does | Key DocTypes / APIs | Status |
 | --- | --- | --- | --- |
-| [AU Banking Setup](aubanking/au_banking_setup/README.md) | Company defaults, India gate, roles and policy tables | Banking Settings, Banking Company Settings, `aubanking.api.is_enabled` | Shipped M1 |
+| [Banking Setup](aubanking/banking_setup/README.md) | Company defaults, India gate, roles and policy tables | Banking Settings, Banking Company Settings, `aubanking.api.is_enabled` | Shipped M1 |
 | [PKI](aubanking/pki/README.md) | Serves public text files for domain validation independently of Company | File, `serve_auth_file` | Shipped M1 |
 | [Connector Extensions](aubanking/connector_extensions/README.md) | Checks initiation windows, chooses Single/Bulk, handles OTP challenges, extends ICICI registration and validates ICICI/HDFC duplicates | India Banking Connector, ICICI Connector | Shipped M2; offline tests, not live certification |
 | [Payouts](aubanking/payouts/README.md) | Builds orders, separates maker and releaser, queues closed windows, retries confirmed failures and notifies producers | Payment Order, Payout Attempt, Payout Source, `aubanking.api.create_payment_order` | Shipped M3–M5 |
 | [Statements](aubanking/statements/README.md) | Matches exact withdrawal references after import and publishes new transactions | Bank Transaction, `aubanking_bank_transaction_created` | Shipped M5 |
-| Payout reporting | Six Desk workspaces, three scoped reports and three cards | AU Banking, Payout Register, Failed & Pending Payouts, Payout Attempts | Shipped M6 |
+| Payout reporting | Six Desk workspaces, three scoped reports and three cards | Banking Operations, Payout Register, Failed & Pending Payouts, Payout Attempts | Shipped M6 |
 
 ## Architecture
 
 ```mermaid
 flowchart LR
     Producers[auhrms or aufees] -->|order request| P[Payouts]
-    Setup[AU Banking Setup] --> P
+    Setup[Banking Setup] --> P
     Setup --> X[Connector Extensions]
     P -->|release and status| I[india_banking]
     X -.->|extends| I
@@ -92,7 +94,7 @@ attempts or delay. Values are normalized to numeric strings and the settings
 helper returns integers to callers.
 Rule tables replace the inherited table as a whole when nonempty.
 
-Use `aubanking.au_banking_setup.settings.get(company, fieldname, default=None)`
+Use `aubanking.banking_setup.settings.get(company, fieldname, default=None)`
 for resolved settings and `aubanking.api.is_enabled(company)` before consuming
 banking features. The latter requires both country India and enabled settings.
 Timezone and holiday-list blanks use System Settings and Company respectively.
@@ -170,7 +172,7 @@ the Journal Entry mapper is reused directly. No dependency code is copied.
 
 ### Reporting workspace
 
-Open **AU Banking** in Desk for Payment Order, Company Settings, connector,
+Open **Banking Operations** in Desk for Payment Order, Company Settings, connector,
 Bank Transaction and Bank Reconciliation shortcuts, plus these reports:
 
 - **Payout Register:** Company/source/status/transfer-mode/date filters, amounts,
