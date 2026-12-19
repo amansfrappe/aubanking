@@ -1,4 +1,6 @@
-# Banking Operations (`aubanking`)
+payouts: banking and payouts with bank transfers, payout queues, transfer modes and reconciliation.
+
+# Banking Operations (`payouts`)
 
 Use this schema on a fresh site with matching versions of the suite apps. App package names and app-specific hooks are unchanged; DocTypes and custom fields use descriptive names without a suite prefix.
 
@@ -8,18 +10,18 @@ For ERPNext v16 finance teams that need controlled bank payouts, this app adds a
 
 | Module | What it does | Key DocTypes / APIs | Status |
 | --- | --- | --- | --- |
-| [Banking Setup](aubanking/banking_setup/README.md) | Company defaults, India gate, roles and policy tables | Banking Settings, Banking Company Settings, `aubanking.api.is_enabled` | Shipped M1 |
-| [PKI](aubanking/pki/README.md) | Serves public text files for domain validation independently of Company | File, `serve_auth_file` | Shipped M1 |
-| [Connector Extensions](aubanking/connector_extensions/README.md) | Checks initiation windows, chooses Single/Bulk, handles OTP challenges, extends ICICI registration and validates ICICI/HDFC duplicates | India Banking Connector, ICICI Connector | Shipped M2; offline tests, not live certification |
-| [Payouts](aubanking/payouts/README.md) | Builds orders, separates maker and releaser, queues closed windows, retries confirmed failures and notifies producers | Payment Order, Payout Attempt, Payout Source, `aubanking.api.create_payment_order` | Shipped M3–M5 |
-| [Statements](aubanking/statements/README.md) | Matches exact withdrawal references after import and publishes new transactions | Bank Transaction, `aubanking_bank_transaction_created` | Shipped M5 |
+| [Banking Setup](payouts/banking_setup/README.md) | Company defaults, India gate, roles and policy tables | Banking Settings, Banking Company Settings, `payouts.api.is_enabled` | Shipped M1 |
+| [PKI](payouts/pki/README.md) | Serves public text files for domain validation independently of Company | File, `serve_auth_file` | Shipped M1 |
+| [Connector Extensions](payouts/connector_extensions/README.md) | Checks initiation windows, chooses Single/Bulk, handles OTP challenges, extends ICICI registration and validates ICICI/HDFC duplicates | India Banking Connector, ICICI Connector | Shipped M2; offline tests, not live certification |
+| [Payouts](payouts/payouts/README.md) | Builds orders, separates maker and releaser, queues closed windows, retries confirmed failures and notifies producers | Payment Order, Payout Attempt, Payout Source, `payouts.api.create_payment_order` | Shipped M3–M5 |
+| [Statements](payouts/statements/README.md) | Matches exact withdrawal references after import and publishes new transactions | Bank Transaction, `aubanking_bank_transaction_created` | Shipped M5 |
 | Payout reporting | Six Desk workspaces, three scoped reports and three cards | Banking Operations, Payout Register, Failed & Pending Payouts, Payout Attempts | Shipped M6 |
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-    Producers[auhrms or aufees] -->|order request| P[Payouts]
+    Producers[staffhub or feeflow] -->|order request| P[Payouts]
     Setup[Banking Setup] --> P
     Setup --> X[Connector Extensions]
     P -->|release and status| I[india_banking]
@@ -42,9 +44,9 @@ flowchart LR
 | `frappe` / `erpnext` | Needs | Framework plus required `erpnext`; Company, Bank Account, Payment Order, Payment Entry, Journal Entry, Bank Transaction | Permissions, documents, accounting and reconciliation |
 | `india_banking` | Needs | `required_apps`, `get_party_summary`, `make_payment`, `get_payment_status` | ERP-side mapping, initiation, polling and statement flow |
 | `india_banking_connector` | Needs | `required_apps`, Connector Settings, ICICI/HDFC Connector | Bank transport, credentials, encryption and bank-specific operations |
-| `aufrappe` | Optional | `aufrappe_settings_doctypes`, `aufrappe.config.get` | Shared resolver if installed; local parent traversal otherwise |
-| `aufees` | Needed by | Declares `aubanking`; uses `aubanking.api.verify_account`, `create_payment_order` and `aubanking_payout_status_changed` | Refunds and grants, subject to the source-code gap below; not statement settlement matching |
-| `auhrms` | Optional consumer | `auhrms.hr_core.banking`, `aubanking_payout_sources` | Salary and Reimbursement source handlers receive row outcomes; manual path without banking |
+| `campuscore` | Optional | `aufrappe_settings_doctypes`, `campuscore.config.get` | Shared resolver if installed; local parent traversal otherwise |
+| `feeflow` | Needed by | Declares `payouts`; uses `payouts.api.verify_account`, `create_payment_order` and `aubanking_payout_status_changed` | Refunds and grants, subject to the source-code gap below; not statement settlement matching |
+| `staffhub` | Optional consumer | `staffhub.hr_core.banking`, `aubanking_payout_sources` | Salary and Reimbursement source handlers receive row outcomes; manual path without banking |
 
 ## Settings & configuration model
 
@@ -57,24 +59,24 @@ Use a Frappe v16 bench with Python 3.14+, ERPNext already fetched and compatible
 ```sh
 bench get-app https://github.com/aerele/india-banking --branch version-16
 bench get-app https://github.com/aerele/india-banking-connector --branch version-16
-bench get-app https://github.com/amansfrappe/aubanking --branch main
+bench get-app https://github.com/amansfrappe/payouts --branch main
 bench --site your-site install-app erpnext
 bench --site your-site install-app india_banking
 bench --site your-site install-app india_banking_connector
-bench --site your-site install-app aubanking
+bench --site your-site install-app payouts
 bench --site your-site migrate
-bench build --app aubanking
-bench --site your-site run-tests --app aubanking
+bench build --app payouts
+bench --site your-site run-tests --app payouts
 ```
 
 From the app root (with pre-commit, or use `uvx pre-commit run --all-files`):
 
 ```sh
 pre-commit run --all-files
-python scripts/check_tests.py aubanking
+python scripts/check_tests.py payouts
 ```
 
-Tests live under `aubanking/`, including `payouts/tests/`, `connector_extensions/tests/`, `statements/tests/` and next to DocTypes and APIs. Keep the scheduler and long-queue worker running for timed releases. Bank tests use stub HTTP, not live accounts.
+Tests live under `payouts/`, including `payouts/tests/`, `connector_extensions/tests/`, `statements/tests/` and next to DocTypes and APIs. Keep the scheduler and long-queue worker running for timed releases. Bank tests use stub HTTP, not live accounts.
 
 ## Roadmap: Not built yet
 
@@ -94,8 +96,8 @@ attempts or delay. Values are normalized to numeric strings and the settings
 helper returns integers to callers.
 Rule tables replace the inherited table as a whole when nonempty.
 
-Use `aubanking.banking_setup.settings.get(company, fieldname, default=None)`
-for resolved settings and `aubanking.api.is_enabled(company)` before consuming
+Use `payouts.banking_setup.settings.get(company, fieldname, default=None)`
+for resolved settings and `payouts.api.is_enabled(company)` before consuming
 banking features. The latter requires both country India and enabled settings.
 Timezone and holiday-list blanks use System Settings and Company respectively.
 These are internal Python APIs, not public HTTP endpoints.
@@ -107,7 +109,7 @@ Bank connectors and bank transport remain owned by the required apps.
 Connector extensions enforce configured payment windows, select single/bulk mode
 per order and track bank outcomes without replacing the dependency's transport.
 ICICI Registration Status uses hybrid encryption; statement fetches reuse the
-dependency. See [Bank Connectors](aubanking/connector_extensions/README.md) for
+dependency. See [Bank Connectors](payouts/connector_extensions/README.md) for
 configuration, supported behavior and milestone boundaries.
 
 Enable banking for each India leaf Company, assign Bank Payout Maker and Bank
@@ -117,7 +119,7 @@ The release role also needs Payment Order write access and Company permission.
 Release, refresh and retry are available on submitted Payment Orders; retries
 accept only bank-confirmed Failed or Rejected rows, never unresolved payments.
 
-Consumers call `aubanking.api.create_payment_order`,
+Consumers call `payouts.api.create_payment_order`,
 `create_payment_order_from_bank_entry`, `release_payout`, `refresh_payout_status`,
 `retry_payout` and `verify_account`. Account inquiry uses a connector's optional
 `verify_account` method; the current ICICI/HDFC connectors require manual
@@ -157,7 +159,7 @@ option). Blank counts inherit; zero disables retries or removes the delay.
 Maximum attempts means additional retries after the initial attempt. Automated
 bank-failure retries require the matching rule flag; manual retries bypass the
 failure-category flags, but not limits, delays or unresolved-outcome protection.
-`aubanking.api.check_payment_window` returns allowed/code/reason/next_open_at/rule;
+`payouts.api.check_payment_window` returns allowed/code/reason/next_open_at/rule;
 `is_retry_allowed` returns the aggregate decision and per-row details.
 
 Every attempt uses new row and batch references in the dependency payload; local
