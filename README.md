@@ -1,3 +1,5 @@
+payouts: banking and payouts with bank transfers, payout queues, transfer modes and reconciliation.
+
 # Banking Operations (`aubanking`)
 
 Use this schema on a fresh site with matching versions of the suite apps. App package names and app-specific hooks are unchanged; DocTypes and custom fields use descriptive names without a suite prefix.
