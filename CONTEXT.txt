@@ -1,5 +1,5 @@
 PURPOSE
-Banking Operations (aubanking) is an optional payout policy layer for ERPNext v16.
+Banking Operations (payouts) is an optional payout policy layer for ERPNext v16.
 Use it to prepare, approve, release and monitor outgoing payments, or to match
 withdrawals after statement import. Start at README.md for setup. This file
 explains the boundaries and the paths to inspect before changing behaviour.
@@ -7,18 +7,18 @@ A submitted order is an instruction, not proof of a bank transfer.
 
 THE SUITE IN ONE PAGE
 This is a map of the organisation, not an installation list.
-aufrappe          Shared configuration, permissions, notifications, OTP, booking and automation.
-aueducation       Institution hierarchy, admissions, student and guardian lifecycle.
-auacademics       Curriculum, teaching, assessment and academic reporting.
-aufees            Fees, ancillary billing, grants, gateway collections and settlement.
-aubanking         ERPNext bank payout controls, connector extensions and statement matching.
-auhrms            Staff, payroll, leave, travel and expense processes.
-aucampus          Transport, residential, food, wallet, library and campus operations.
-aucampus-telemetry  Bus GPS ingestion, live tracking, stop progress and history.
-ausports          Productions, sports, clubs and event registration and ticketing.
-auhighered        College and university registration, progression, placements and alumni.
-auhelpdesk        Support workflows and education context for helpdesk agents.
-auportal          Web and mobile clients and shared interface components.
+campuscore          Shared configuration, permissions, notifications, OTP, booking and automation.
+classroom       Institution hierarchy, admissions, student and guardian lifecycle.
+curriculum       Curriculum, teaching, assessment and academic reporting.
+feeflow            Fees, ancillary billing, grants, gateway collections and settlement.
+payouts         ERPNext bank payout controls, connector extensions and statement matching.
+staffhub            Staff, payroll, leave, travel and expense processes.
+campusops          Transport, residential, food, wallet, library and campus operations.
+campusops-telemetry  Bus GPS ingestion, live tracking, stop progress and history.
+activities          Productions, sports, clubs and event registration and ticketing.
+universityops        College and university registration, progression, placements and alumni.
+ticketflow        Support workflows and education context for helpdesk agents.
+schoolportal          Web and mobile clients and shared interface components.
 POSNext           ERPNext point of sale, including the campus food service integration.
 drive_bucket      File and object storage orchestration.
 aws_integration   Cloud integration for Frappe.
@@ -30,8 +30,8 @@ and two existing banking dependencies. It does not replace either dependency.
 
 * Not a fees module: vendor and staff payments have no Student, Fees, Customer
   checkout or merchant requirement. A finance-only installation can run without
-  Education, the school hierarchy, auportal, auhrms, aufrappe or gateway SDKs.
-  Conversely, aufees currently requires this app even when bank payouts are off.
+  Education, the school hierarchy, schoolportal, staffhub, campuscore or gateway SDKs.
+  Conversely, feeflow currently requires this app even when bank payouts are off.
 * Not payroll: decision D2 leaves payroll journals and accrual ownership with HR.
   A bank outcome updates a producer's row; it does not recalculate salary.
 * Not platform configuration: an India-specific connector stack, bank release
@@ -54,10 +54,10 @@ Aubanking's own main branch allows bank validation and connector upgrades to
 be scheduled apart from fee rule changes. Install only with compatible banking
 apps. Before removal, review dependants, outstanding orders, queued work, source
 links and audit retention. Independent packaging does not make uninstall safe
-while another installed app requires aubanking or bank outcomes are pending.
+while another installed app requires payouts or bank outcomes are pending.
 
 WHAT IT OWNS
-Five modules listed in aubanking/modules.txt. Six native DocTypes:
+Five modules listed in payouts/modules.txt. Six native DocTypes:
   Banking Setup: Banking Settings (Single); Banking Company Settings (one
     per Company); Bank Cut-off Rule and Payment Retry Rule (child rows).
   Payouts: Payout Source (global master, name = source_code); Payout Attempt
@@ -76,14 +76,14 @@ Upstream documents extended, not owned:
   Bank Transaction: after_insert only. ERPNext still owns allocations.
   Journal Entry: Desk action for submitted Bank Entry vouchers.
 
-Roles installed in aubanking/banking_setup/install.py:
+Roles installed in payouts/banking_setup/install.py:
   Banking Administrator, Bank Payout Maker, Bank Payout Approver.
-  aubanking/payouts/install.py adds Custom DocPerm records to upstream types.
+  payouts/payouts/install.py adds Custom DocPerm records to upstream types.
   Makers can create/submit orders and prepare Payment Entries. Approvers can
   read/write orders and bank accounts. Neither role replaces Company scope.
 Workspaces: Banking Setup, Bank Payouts, Bank Connectors, Bank Statements,
 Certificate Validation and the aggregate Banking Operations workspace.
-Reports under aubanking/payouts/report/:
+Reports under payouts/payouts/report/:
   Payout Register — order and summary facts including source, mode, UTR.
   Failed & Pending Payouts — pending age, next window and retry timing.
   Payout Attempts — attempt start, result, failure kind and reference.
@@ -91,43 +91,43 @@ Cards: Payouts pending release, Payouts failed today, Amount paid this month.
 The amount card uses a selected or default Company, not a mixed-currency sum.
 
 DEPENDENCIES AND RELATIONSHIPS
-Hard requirements in aubanking/banking_setup/hooks_part.py:
+Hard requirements in payouts/banking_setup/hooks_part.py:
   erpnext — Company tree, accounts, payment and journal vouchers, orders and
     Bank Transaction allocation. Frappe supplies the underlying framework.
-  india_banking — aubanking/payouts/creation.py uses
+  india_banking — payouts/payouts/creation.py uses
     india_banking.overrides.payment_order.get_party_summary and
     india_banking.overrides.journal_entry.make_payment_order. The service in
-    aubanking/payouts/service.py calls make_payment and get_payment_status in
+    payouts/payouts/service.py calls make_payment and get_payment_status in
     india_banking.india_banking.doctype.india_banking_connector.india_banking_connector.
   india_banking_connector — Connector Settings, Connector Map, bank transport,
     ICICI and HDFC connector documents. Credentials stay with the dependency.
 
-Optional platform: aubanking/banking_setup/settings.py imports
-aufrappe.config.get only when installed. The hook aufrappe_settings_doctypes
-maps Banking Company Settings to Banking Settings. No aueducation Company field
+Optional platform: payouts/banking_setup/settings.py imports
+campuscore.config.get only when installed. The hook aufrappe_settings_doctypes
+maps Banking Company Settings to Banking Settings. No classroom Company field
 is needed. There is no hard HR dependency or import of a producer app here.
 
-Optional producer auhrms: auhrms/hr_core/banking.py checks installation and
+Optional producer staffhub: staffhub/hr_core/banking.py checks installation and
 is_enabled, creates a Payment Order or sets Manual Payment. Source handlers
-registered in auhrms/payroll_india/hooks_part.py (Salary) and
-auhrms/travel_and_expense/hooks_part.py (Reimbursement) use the order's source
+registered in staffhub/payroll_india/hooks_part.py (Salary) and
+staffhub/travel_and_expense/hooks_part.py (Reimbursement) use the order's source
 reference and summary references to update the right Payment Entry rows.
 Their on_status callback translates Processed to Paid and Failed/Rejected to
 Failed and recomputes batch state. This is source dispatch, not a requirement
 that HR subscribe to the general status hook. Do not assume another source code
 is registered because the corresponding business process exists in HR.
 
-Required by aufees (aufees/fees/hooks_part.py), not the other way around:
-  aufees/deposits/refunds.py: verify_account, then for Bank Transfer a student
+Required by feeflow (feeflow/fees/hooks_part.py), not the other way around:
+  feeflow/deposits/refunds.py: verify_account, then for Bank Transfer a student
     payout from the selected Company bank. on_payout_status marks a submitted
     Refund Request paid on Processed. Gateway Reversal uses a Payment Refund.
-  aufees/payments/core/refund.py: when the provider cannot refund, payout uses
+  feeflow/payments/core/refund.py: when the provider cannot refund, payout uses
     the payer's bank account and merchant settlement bank. payout_status_changed
     completes an Initiated Payment Refund on Processed or fails it on Failed or
-    Rejected. Gateway settlement journals remain entirely in aufees.
-  aufees/grants/events/disbursement.py: Bank Payout requests an order and stores
-    its name. aufees/grants/events/payout.py maps outcomes onto Grant Disbursement.
-  All three call aubanking.api.create_payment_order and subscribe to
+    Rejected. Gateway settlement journals remain entirely in feeflow.
+  feeflow/grants/events/disbursement.py: Bank Payout requests an order and stores
+    its name. feeflow/grants/events/payout.py maps outcomes onto Grant Disbursement.
+  All three call payouts.api.create_payment_order and subscribe to
     aubanking_payout_status_changed via their own hooks_part.py declarations.
   Compatibility gap: the reviewed fee code sends translated labels of the form
     Refund <document> or Grant <document> as purpose. There is no corresponding
@@ -136,18 +136,18 @@ Required by aufees (aufees/fees/hooks_part.py), not the other way around:
     [INFERENCE] Missing masters can cause Link validation failure before bank
     release. The status listeners alone do not establish end-to-end readiness.
 
-No direct contract with aucampus, ausports or auhighered. Those apps can request
-billing from aufees.charges.api.create_charge. Online collection uses
-aufees.payments.api.payment.create_payment. Generic funding starts with
-aufees.payments.api.top_up.create_top_up and emits aufees_top_up_captured and
+No direct contract with campusops, activities or universityops. Those apps can request
+billing from feeflow.charges.api.create_charge. Online collection uses
+feeflow.payments.api.payment.create_payment. Generic funding starts with
+feeflow.payments.api.top_up.create_top_up and emits aufees_top_up_captured and
 aufees_top_up_refunded. The reviewed campus implementation instead registers
 Campus Wallet Recharge through aufees_payables. Neither path releases a bank
 payout. A Receive Payment Entry, gateway settlement and bank payout are distinct.
-No direct dependency on auacademics, auhelpdesk, auportal, aucampus-telemetry,
+No direct dependency on curriculum, ticketflow, schoolportal, campusops-telemetry,
 POSNext, drive_bucket, aws_integration or skillset. Desk is the banking UI.
 
 EXTENSION HOOKS AND PUBLIC APIS
-Server-to-server Python surface: aubanking/api/__init__.py, prefix aubanking.api.
+Server-to-server Python surface: payouts/api/__init__.py, prefix payouts.api.
 These helpers are not themselves whitelisted HTTP endpoints.
   is_enabled(company) -> bool
   create_payment_order(company, bank_account, lines, purpose, *,
@@ -163,20 +163,20 @@ These helpers are not themselves whitelisted HTTP endpoints.
   is_retry_allowed(payment_order, failure=None) -> allowed and per-row decisions
 
 Whitelisted actions: use /api/method/ plus the full dotted path for RPC.
-  aubanking.api.payouts.create_from_bank_entry(journal_entry) POST
-  aubanking.api.payouts.release(payment_order, transfer_mode, otp=None) POST
-  aubanking.api.payouts.refresh_status(payment_order) POST
-  aubanking.api.payouts.retry(payment_order, rows=None, reason=None) POST
-  aubanking.api.payouts.permissions(payment_order) — Desk action visibility
-  aubanking.api.payouts.check_window(company, bank, transfer_mode)
-  aubanking.api.accounts.verify(bank_account) POST
-  aubanking.payouts.cards.pending_release(company=None, filters=None)
-  aubanking.payouts.cards.failed_today(company=None, filters=None)
-  aubanking.payouts.cards.paid_this_month(company=None, filters=None)
+  payouts.api.payouts.create_from_bank_entry(journal_entry) POST
+  payouts.api.payouts.release(payment_order, transfer_mode, otp=None) POST
+  payouts.api.payouts.refresh_status(payment_order) POST
+  payouts.api.payouts.retry(payment_order, rows=None, reason=None) POST
+  payouts.api.payouts.permissions(payment_order) — Desk action visibility
+  payouts.api.payouts.check_window(company, bank, transfer_mode)
+  payouts.api.accounts.verify(bank_account) POST
+  payouts.payouts.cards.pending_release(company=None, filters=None)
+  payouts.payouts.cards.failed_today(company=None, filters=None)
+  payouts.payouts.cards.paid_this_month(company=None, filters=None)
   ICICIConnectorMixin.registration_inquiry(self) — ICICI Connector document
-    method in aubanking/connector_extensions/icici_connector.py, not a free RPC.
+    method in payouts/connector_extensions/icici_connector.py, not a free RPC.
 Public file handling is separate: before_request invokes
-  aubanking.pki.pki_validation.serve_auth_file for public validation text under
+  payouts.pki.pki_validation.serve_auth_file for public validation text under
   /.well-known/pki-validation/<filename>.txt. It does not expose private files.
 
 Hooks consumed from installed apps:
@@ -199,7 +199,7 @@ Hooks consumed from installed apps:
 
 CONFIGURATION MODEL
 Banking Settings supplies site defaults. Banking Company Settings is named by
-Company. aubanking.banking_setup.settings.get(company, fieldname, default=None)
+Company. payouts.banking_setup.settings.get(company, fieldname, default=None)
 resolves leaf → parent_company ancestors → Single (Branch → School → Group →
 Single on education sites). Blank inherits. Yes/No overrides are explicit.
 Retry counts and delays use whole-number Data; zero is meaningful. An entire
@@ -223,7 +223,7 @@ requires Company read permission and rejects groups. The gate is for payouts;
 PKI is site-wide, and upstream connectors can have their own independent rules.
 No custom permission_query_conditions is registered. Frappe roles, Company User
 Permissions, document checks and explicit filters all matter. Reports and cards
-use aubanking/payouts/reporting.py: Payment Order read, then a checked explicit
+use payouts/payouts/reporting.py: Payment Order read, then a checked explicit
 Company or the permitted Company list. An explicit Company is not a subtree sum.
 
 Order lifecycle:
@@ -251,7 +251,7 @@ Order lifecycle:
 6. Every five minutes dispatch_queued and submit_due_retries enqueue deduplicated
    long-queue jobs. dispatch locks and rechecks due state, uses the recorded
    releaser's current permissions, then restores the previous session user.
-7. The dependency imports statements. aubanking/statements/bank_transaction.py
+7. The dependency imports statements. payouts/statements/bank_transaction.py
    checks an unallocated withdrawal for one exact case-sensitive UTR match in a
    submitted order for the same Company and bank account. Its linked Payment
    Entry must be a submitted Pay for that Company. ERPNext allocates. Deposits,
@@ -259,7 +259,7 @@ Order lifecycle:
    Error Log for manual Bank Reconciliation. There is no second statement poller.
 
 HOW THE CODE IS LAID OUT
-Paths relative to aubanking/ unless stated otherwise:
+Paths relative to payouts/ unless stated otherwise:
   hooks.py calls hooks_loader.py; collect reads HOOKS from each hooks_part.py.
   Duplicate top-level keys raise. Connector Extensions centralises doc_events
   and extend_doctype_class, including the Statements callback; statements/
@@ -279,17 +279,17 @@ Paths relative to aubanking/ unless stated otherwise:
 
 HOW TO BUILD, TEST, LINT, MIGRATE
 Use Python 3.14+ and a Frappe/ERPNext v16 development bench. See README.md for
-fetch commands (main for aubanking, version-16 for both banking dependencies).
-Install erpnext, india_banking, india_banking_connector then aubanking.
+fetch commands (main for payouts, version-16 for both banking dependencies).
+Install erpnext, india_banking, india_banking_connector then payouts.
 From the bench with prerequisites installed:
-  bench --site your-site install-app aubanking
+  bench --site your-site install-app payouts
   bench --site your-site migrate
-  bench build --app aubanking
-  bench --site your-site run-tests --app aubanking
-  bench --site your-site run-tests --module aubanking.payouts.tests.test_sources
+  bench build --app payouts
+  bench --site your-site run-tests --app payouts
+  bench --site your-site run-tests --module payouts.payouts.tests.test_sources
 From the app root:
   pre-commit run --all-files
-  python scripts/check_tests.py aubanking
+  python scripts/check_tests.py payouts
 The latter checks test-file coverage, not runtime behaviour. Use a disposable
 site with tests enabled. Do not send bank calls from test fixtures.
 
@@ -326,10 +326,10 @@ PKI: public key infrastructure; here, public domain-validation text serving.
 UAT: user acceptance testing with the actual bank and authorised environment.
 
 WHERE TO LOOK NEXT
-Read README.md and the module README files, then aubanking/api/__init__.py.
-For duplicate replies and unresolved outcomes start at aubanking/payouts/attempts.py.
-For offline coverage see aubanking/connector_extensions/tests/test_bank_sandbox.py
-and aubanking/statements/tests/test_bank_transaction.py. Check the installed
+Read README.md and the module README files, then payouts/api/__init__.py.
+For duplicate replies and unresolved outcomes start at payouts/payouts/attempts.py.
+For offline coverage see payouts/connector_extensions/tests/test_bank_sandbox.py
+and payouts/statements/tests/test_bank_transaction.py. Check the installed
 banking dependencies before assuming support for any particular bank operation.
 
 NAMING AND INSTALLATION
