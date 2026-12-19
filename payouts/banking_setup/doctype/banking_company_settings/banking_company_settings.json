@@ -4,23 +4,44 @@
  "module": "Banking Setup",
  "engine": "InnoDB",
  "field_order": [
+  "sec_company",
   "company",
-  "enabled",
+  "tab_accounts",
+  "sec_accounts_switches",
+  "account_verification",
+  "sec_accounts_links",
+  "bank_holiday_list",
+  "sec_accounts_values",
+  "banking_timezone",
+  "tab_security",
+  "sec_security_links",
+  "release_role",
+  "tab_limits",
+  "sec_limits_switches",
   "validate_cutoff",
   "allow_holiday_payments",
-  "banking_timezone",
-  "bank_holiday_list",
+  "sec_limits_links",
   "cutoff_rules",
+  "sec_limits_values",
   "default_max_retry_attempts",
   "default_retry_delay_minutes",
-  "retry_rules",
-  "default_mode_of_transfer",
+  "tab_general",
+  "sec_general_switches",
+  "enabled",
   "default_transfer_mode",
-  "release_role",
+  "col_general_switches",
   "maker_checker",
-  "account_verification"
+  "sec_general_links",
+  "retry_rules",
+  "default_mode_of_transfer"
  ],
  "fields": [
+  {
+   "fieldtype": "Section Break",
+   "label": "Company",
+   "fieldname": "sec_company",
+   "description": "The company these settings apply to."
+  },
   {
    "fieldname": "company",
    "fieldtype": "Link",
@@ -31,10 +52,75 @@
    "in_list_view": 1
   },
   {
-   "fieldname": "enabled",
+   "fieldtype": "Tab Break",
+   "label": "Accounts and money",
+   "fieldname": "tab_accounts",
+   "description": "Ledger accounts, cost centres and amounts that move money."
+  },
+  {
+   "fieldtype": "Section Break",
+   "label": "On or off choices",
+   "fieldname": "sec_accounts_switches",
+   "description": "Turn accounting options on or off."
+  },
+  {
+   "fieldname": "account_verification",
    "fieldtype": "Select",
-   "label": "Enabled",
-   "options": "\nYes\nNo"
+   "label": "Account Verification",
+   "options": "\nNone\nManual\nName inquiry"
+  },
+  {
+   "fieldtype": "Section Break",
+   "label": "Linked records",
+   "fieldname": "sec_accounts_links",
+   "description": "Ledger accounts, cost centres and items used when posting money."
+  },
+  {
+   "fieldname": "bank_holiday_list",
+   "fieldtype": "Link",
+   "label": "Bank Holiday List",
+   "options": "Holiday List"
+  },
+  {
+   "fieldtype": "Section Break",
+   "label": "Values",
+   "fieldname": "sec_accounts_values",
+   "description": "Amounts, rates and rounding used in calculations."
+  },
+  {
+   "fieldname": "banking_timezone",
+   "fieldtype": "Autocomplete",
+   "label": "Banking Timezone"
+  },
+  {
+   "fieldtype": "Tab Break",
+   "label": "Security and approvals",
+   "fieldname": "tab_security",
+   "description": "Who must approve, verify or sign off before an action goes through."
+  },
+  {
+   "fieldtype": "Section Break",
+   "label": "Linked records",
+   "fieldname": "sec_security_links",
+   "description": "Roles and users who must approve or sign off."
+  },
+  {
+   "fieldname": "release_role",
+   "fieldtype": "Link",
+   "label": "Release Role",
+   "options": "Role"
+  },
+  {
+   "fieldtype": "Tab Break",
+   "label": "Limits and timing",
+   "fieldname": "tab_limits",
+   "description": "Days, limits, cut-off dates and thresholds."
+  },
+  {
+   "fieldtype": "Section Break",
+   "label": "On or off choices",
+   "fieldname": "sec_limits_switches",
+   "description": "Turn time-based rules on or off."
   },
   {
    "fieldname": "validate_cutoff",
@@ -49,21 +135,22 @@
    "options": "\nYes\nNo"
   },
   {
-   "fieldname": "banking_timezone",
-   "fieldtype": "Autocomplete",
-   "label": "Banking Timezone"
-  },
-  {
-   "fieldname": "bank_holiday_list",
-   "fieldtype": "Link",
-   "label": "Bank Holiday List",
-   "options": "Holiday List"
+   "fieldtype": "Section Break",
+   "label": "Linked records",
+   "fieldname": "sec_limits_links",
+   "description": "Calendars and periods that these limits refer to."
   },
   {
    "fieldname": "cutoff_rules",
    "fieldtype": "Table",
    "label": "Cutoff Rules",
    "options": "Bank Cut-off Rule"
+  },
+  {
+   "fieldtype": "Section Break",
+   "label": "Values",
+   "fieldname": "sec_limits_values",
+   "description": "Days, counts and maximums that control timing and volume."
   },
   {
    "fieldname": "default_max_retry_attempts",
@@ -76,6 +163,46 @@
    "label": "Default Retry Delay Minutes"
   },
   {
+   "fieldtype": "Tab Break",
+   "label": "General",
+   "fieldname": "tab_general",
+   "description": "Switches and defaults for this module."
+  },
+  {
+   "fieldtype": "Section Break",
+   "label": "On or off choices",
+   "fieldname": "sec_general_switches",
+   "description": "Feature switches and behaviour choices for this module."
+  },
+  {
+   "fieldname": "enabled",
+   "fieldtype": "Select",
+   "label": "Enabled",
+   "options": "\nYes\nNo"
+  },
+  {
+   "fieldname": "default_transfer_mode",
+   "fieldtype": "Select",
+   "label": "Default Transfer Mode",
+   "options": "\nSingle\nBulk"
+  },
+  {
+   "fieldtype": "Column Break",
+   "fieldname": "col_general_switches"
+  },
+  {
+   "fieldname": "maker_checker",
+   "fieldtype": "Select",
+   "label": "Maker Checker",
+   "options": "\nYes\nNo"
+  },
+  {
+   "fieldtype": "Section Break",
+   "label": "Linked records",
+   "fieldname": "sec_general_links",
+   "description": "Default records and linked masters for this module."
+  },
+  {
    "fieldname": "retry_rules",
    "fieldtype": "Table",
    "label": "Retry Rules",
@@ -86,30 +213,6 @@
    "fieldtype": "Link",
    "label": "Default Mode Of Transfer",
    "options": "Mode of Transfer"
-  },
-  {
-   "fieldname": "default_transfer_mode",
-   "fieldtype": "Select",
-   "label": "Default Transfer Mode",
-   "options": "\nSingle\nBulk"
-  },
-  {
-   "fieldname": "release_role",
-   "fieldtype": "Link",
-   "label": "Release Role",
-   "options": "Role"
-  },
-  {
-   "fieldname": "maker_checker",
-   "fieldtype": "Select",
-   "label": "Maker Checker",
-   "options": "\nYes\nNo"
-  },
-  {
-   "fieldname": "account_verification",
-   "fieldtype": "Select",
-   "label": "Account Verification",
-   "options": "\nNone\nManual\nName inquiry"
   }
  ],
  "permissions": [
