@@ -1,10 +1,10 @@
-payouts: banking and payouts with bank transfers, payout queues, transfer modes and reconciliation.
+[payouts](https://github.com/amansfrappe/payouts): banking and [payouts](https://github.com/amansfrappe/payouts) with bank transfers, payout queues, transfer modes and reconciliation.
 
-# Banking Operations (`payouts`)
+# Banking Operations ([`payouts`](https://github.com/amansfrappe/payouts))
 
 Use this schema on a fresh site with matching versions of the suite apps. App package names and app-specific hooks are unchanged; DocTypes and custom fields use descriptive names without a suite prefix.
 
-For ERPNext v16 finance teams that need controlled bank payouts, this app adds a second-person release check, payment windows, retry history and statement matching to existing Payment Orders. It can be installed without any education or HR app. The banking dependencies still import statements and communicate with banks; this app governs when to send money and what to do with the result. See [CONTEXT.txt](CONTEXT.txt) for contracts, code paths and known integration limits.
+For ERPNext v16 finance teams that need controlled bank [payouts](https://github.com/amansfrappe/payouts), this app adds a second-person release check, payment windows, retry history and statement matching to existing Payment Orders. It can be installed without any education or HR app. The banking dependencies still import statements and communicate with banks; this app governs when to send money and what to do with the result. See [CONTEXT.txt](CONTEXT.txt) for contracts, code paths and known integration limits.
 
 ## What it offers today
 
@@ -44,13 +44,13 @@ flowchart LR
 | `frappe` / `erpnext` | Needs | Framework plus required `erpnext`; Company, Bank Account, Payment Order, Payment Entry, Journal Entry, Bank Transaction | Permissions, documents, accounting and reconciliation |
 | `india_banking` | Needs | `required_apps`, `get_party_summary`, `make_payment`, `get_payment_status` | ERP-side mapping, initiation, polling and statement flow |
 | `india_banking_connector` | Needs | `required_apps`, Connector Settings, ICICI/HDFC Connector | Bank transport, credentials, encryption and bank-specific operations |
-| `campuscore` | Optional | `aufrappe_settings_doctypes`, `campuscore.config.get` | Shared resolver if installed; local parent traversal otherwise |
-| `feeflow` | Needed by | Declares `payouts`; uses `payouts.api.verify_account`, `create_payment_order` and `aubanking_payout_status_changed` | Refunds and grants, subject to the source-code gap below; not statement settlement matching |
-| `staffhub` | Optional consumer | `staffhub.hr_core.banking`, `aubanking_payout_sources` | Salary and Reimbursement source handlers receive row outcomes; manual path without banking |
+| [`campuscore`](https://github.com/amansfrappe/campuscore) | Optional | `aufrappe_settings_doctypes`, `campuscore.config.get` | Shared resolver if installed; local parent traversal otherwise |
+| [`feeflow`](https://github.com/amansfrappe/feeflow) | Needed by | Declares [`payouts`](https://github.com/amansfrappe/payouts); uses `payouts.api.verify_account`, `create_payment_order` and `aubanking_payout_status_changed` | Refunds and grants, subject to the source-code gap below; not statement settlement matching |
+| [`staffhub`](https://github.com/amansfrappe/staffhub) | Optional consumer | `staffhub.hr_core.banking`, `aubanking_payout_sources` | Salary and Reimbursement source handlers receive row outcomes; manual path without banking |
 
 ## Settings & configuration model
 
-Set up Company country, bank accounts, India Banking Connector and Connector Settings first. Keep credentials in the dependencies. **Banking Company Settings** overrides **Banking Settings** by Company, following `parent_company` (Branch → School → Group → Single in an institution tree). Enable payouts only for India leaf Companies. Use Banking Administrator for setup, Bank Payout Maker for preparation and Bank Payout Approver or the configured release role for release. Company and document permissions still apply.
+Set up Company country, bank accounts, India Banking Connector and Connector Settings first. Keep credentials in the dependencies. **Banking Company Settings** overrides **Banking Settings** by Company, following `parent_company` (Branch → School → Group → Single in an institution tree). Enable [payouts](https://github.com/amansfrappe/payouts) only for India leaf Companies. Use Banking Administrator for setup, Bank Payout Maker for preparation and Bank Payout Approver or the configured release role for release. Company and document permissions still apply.
 
 ## Install, develop and test
 
