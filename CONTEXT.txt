@@ -17,7 +17,7 @@ campusops          Transport, residential, food, wallet, library and campus oper
 campusops-telemetry  Bus GPS ingestion, live tracking, stop progress and history.
 activities          Productions, sports, clubs and event registration and ticketing.
 universityops        College and university registration, progression, placements and alumni.
-ticketflow        Support workflows and education context for helpdesk agents.
+supportdesk        Support workflows and education context for helpdesk agents.
 schoolportal          Web and mobile clients and shared interface components.
 POSNext           ERPNext point of sale, including the campus food service integration.
 drive_bucket      File and object storage orchestration.
@@ -143,7 +143,7 @@ feeflow.payments.api.top_up.create_top_up and emits aufees_top_up_captured and
 aufees_top_up_refunded. The reviewed campus implementation instead registers
 Campus Wallet Recharge through aufees_payables. Neither path releases a bank
 payout. A Receive Payment Entry, gateway settlement and bank payout are distinct.
-No direct dependency on curriculum, ticketflow, schoolportal, campusops-telemetry,
+No direct dependency on curriculum, supportdesk, schoolportal, campusops-telemetry,
 POSNext, drive_bucket, aws_integration or skillset. Desk is the banking UI.
 
 EXTENSION HOOKS AND PUBLIC APIS
